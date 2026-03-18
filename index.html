@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amit's Word of the Day</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(20, 20, 22, 0.75);
+            --text-primary: #ededed;
+            --text-secondary: #a1a1aa;
+            --accent-color: #3b82f6;
+            --accent-blue: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --btn-bg: rgba(255, 255, 255, 0.05);
+            --btn-hover: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.12), transparent 40%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid var(--surface-border);
+            background: var(--btn-bg);
+            color: var(--text-primary);
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 2.5rem 3rem;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            position: relative;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .card.fade-out {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .content-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .section h2 {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .section p {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        p.italic {
+            font-style: italic;
+            color: #d4d4d8;
+        }
+
+        .highlight-word {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .comment-section {
+            margin-top: 0.5rem;
+        }
+
+        .comment-section p {
+            color: var(--text-secondary);
+        }
+
+        .bottom-actions {
+            display: flex;
+            gap: 0.25rem;
+            align-items: center;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--btn-bg);
+            color: var(--text-primary);
+        }
+
+        .action-btn.active {
+            color: var(--accent-color);
+            background: var(--accent-glow);
+        }
+
+        .record-btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid var(--surface-border);
+        }
+
+        .record-btn:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .record-btn.recording {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+            animation: pulse-red 1.5s infinite;
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0.05));
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.1);
+        }
+
+        .score-badge.low-score {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(239, 68, 68, 0.05));
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.1);
+        }
+
+        .score-badge.medium-score {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.05));
+            border-color: rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.1);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            right: 0;
+            min-width: 150px;
+            background: rgba(20, 20, 25, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 0.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .dropdown-menu ul::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dropdown-menu ul::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .dropdown-menu li {
+            padding: 0.5rem 0.8rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .dropdown-menu li:not(.empty-history):hover {
+            background: var(--btn-bg);
+            color: var(--text-primary);
+        }
+
+        .dropdown-menu li.empty-history {
+            cursor: default;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .toast {
+            position: absolute;
+            bottom: -3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--surface-border);
+            color: #fff;
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            bottom: 2rem;
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 2rem 1.5rem;
+            }
+
+            .word-section {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+        }
+    
+        .pulse-listen {
+            animation: pulse-blue 1.5s infinite;
+        }
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+</style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <button id="newWordBtn" class="btn primary-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                </svg>
+                Give me a new one
+            </button>
+        </header>
+
+        <main class="card" id="wordCard">
+            <div class="card-header">
+                <h2 class="title" style="font-size: 1.1rem; color: var(--text-secondary); font-weight: 500;">Word of the
+                    Day</h2>
+            </div>
+
+            <div class="word-section" style="flex-direction: column; gap: 0.5rem; margin-bottom: 2.5rem;">
+                <h1 id="wordTitle">Inscrutable</h1>
+                <div class="pronunciation-row"
+                    style="display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.8rem; min-height: 80px;">
+
+                    <!-- Game State: Recording UI -->
+                    <div id="recordingUI"
+                        style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
+                        <button id="recordBtn" class="action-btn record-btn" title="Hold to Speak"
+                            style="width: 50px; height: 50px; border-radius: 50%; background: var(--btn-bg);">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                                <line x1="12" y1="19" x2="12" y2="22"></line>
+                            </svg>
+                        </button>
+                        <span id="recordStatus" style="font-size: 0.8rem; color: var(--text-secondary);">Click to test
+                            your pronunciation</span>
+                        <a href="#" id="skipBtn"
+                            style="display: none; font-size: 0.8rem; color: var(--accent-blue); text-decoration: underline; margin-top: -4px;">Skip</a>
+                    </div>
+
+                    <!-- Game State: Result UI (Hidden initially) -->
+                    <div id="resultUI"
+                        style="display: none; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: center; width: 100%;">
+                        <div id="scoreDisplay" class="score-badge">
+                            <span id="scoreValue">0%</span> Match
+                        </div>
+
+                        <div
+                            style="display: flex; align-items: center; gap: 0.5rem; background: rgba(255,255,255,0.03); padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--surface-border);">
+                            <span id="wordPhonetic" class="phonetic-text"
+                                style="font-size: 1rem; color: var(--text-primary); letter-spacing: 0.5px;"></span>
+                            <button id="listenBtn" class="action-btn" title="Listen to correct pronunciation"
+                                style="width: 32px; height: 32px; color: var(--accent-color);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section">
+                    <h2>Definition:</h2>
+                    <p id="wordDefinition"></p>
+                </div>
+
+                <div class="section">
+                    <h2>Use it in a sentence:</h2>
+                    <p id="wordSentence" class="italic"></p>
+                </div>
+
+                <div class="section comment-section" id="commentSection">
+                    <p id="wordComment"></p>
+                </div>
+            </div>
+
+            <div class="bottom-actions">
+                <button id="copyBtn" class="action-btn" title="Copy text">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </button>
+                <button id="likeBtn" class="action-btn" title="Like">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3">
+                        </path>
+                    </svg>
+                </button>
+                <button id="dislikeBtn" class="action-btn" title="Dislike">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17">
+                        </path>
+                    </svg>
+                </button>
+
+                <div class="history-container" style="position: relative; margin-left: auto;">
+                    <button id="historyBtn" class="action-btn" title="Recent Words"
+                        style="width: auto; padding: 0 0.8rem; gap: 0.4rem; font-size: 0.85rem;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        History
+                    </button>
+                    <div id="historyDropdown" class="dropdown-menu">
+                        <ul id="historyList">
+                            <li class="empty-history" style="opacity: 0.5;">No past words yet</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="toast" class="toast">Copied to clipboard!</div>
+        </main>
+
+    </div>
+
+    <script>
+        // ─── WORDS DATABASE ───────────────────────────────────────────────────────
+        const wordsDatabase = [
+    { word: "Parvenu", phonetic: "par-vuh-noo", definition: "A person of obscure origin who has gained wealth, influence, or celebrity.", sentence: "The established banking families sneered at the tech billionaire, dismissing him as a vulgar parvenu.", comment: "Old money's favorite insult for new money." },
+    { word: "Sybarite", phonetic: "sib-uh-rahyt", definition: "A person who is self-indulgent in their fondness for sensuous luxury.", sentence: "After cashing out his stock options, he lived as a true sybarite, flying strictly private and staying in penthouses.", comment: "Luxury as a lifestyle." },
+    { word: "Sinecure", phonetic: "sahy-ni-kyoor", definition: "A position requiring little or no work but giving the holder status or financial benefit.", sentence: "Appointed to the board as a mere sinecure, he collected a six-figure salary without ever attending a meeting.", comment: "The ultimate dream job." },
+    { word: "Penury", phonetic: "pen-yuh-ree", definition: "Extreme poverty; destitution.", sentence: "After the market crash wiped out his leveraged portfolio, the former tycoon was reduced to absolute penury.", comment: "From riches to rags." },
+    { word: "Avarice", phonetic: "av-er-is", definition: "Extreme greed for wealth or material gain.", sentence: "Driven entirely by blind avarice, the traders ignored the obvious ethical boundaries and manipulated the index.", comment: "The deadliest of the financial sins." },
+    { word: "Lucre", phonetic: "loo-ker", definition: "Money, especially when regarded as sordid or distasteful.", sentence: "He abandoned his artistic principles entirely for the filthy lucre of corporate advertising.", comment: "Always paired with 'filthy'." },
+    { word: "Pelf", phonetic: "pelf", definition: "Money, especially when gained in a dishonest way.", sentence: "The corrupt politician was caught hiding the illicit pelf in offshore shell companies.", comment: "The pirate's plunder." },
+    { word: "Sycophant", phonetic: "sik-uh-fuhnt", definition: "A person who acts obsequiously toward someone important in order to gain advantage.", sentence: "The billionaire was constantly surrounded by sycophants who enthusiastically agreed with his every terrible idea.", comment: "The classic yes-man." },
+    { word: "Quixotic", phonetic: "kwik-sot-ik", definition: "Extremely idealistic; unrealistic and impractical.", sentence: "The founder's quixotic quest to build a colony on Mars drained the company's capital entirely.", comment: "Chasing windmills." },
+    { word: "Esoteric", phonetic: "es-uh-ter-ik", definition: "Intended to be understood by only a small number of people with specialized knowledge.", sentence: "The quantitative analyst spoke in such esoteric terms that the board had no idea what he was recommending.", comment: "For the absolute nerds." },
+    { word: "Exigency", phonetic: "ek-si-juhn-see", definition: "An urgent need or demand.", sentence: "Due to the financial exigency of the upcoming debt maturity, the company was forced into a fire sale.", comment: "Desperate times require desperate measures." },
+    { word: "Munificent", phonetic: "myoo-nif-uh-suhnt", definition: "Larger or more generous than is usual or necessary.", sentence: "The anonymous donor made a munificent contribution that wiped out the charity's entire operating deficit.", comment: "Generosity on steroids." },
+    { word: "Obfuscate", phonetic: "ob-fuh-skeyt", definition: "Render obscure, unclear, or unintelligible.", sentence: "The CEO attempted to obfuscate the terrible quarterly earnings by flooding the report with meaningless jargon.", comment: "Burying the truth in buzzwords." },
+    { word: "Perquisite", phonetic: "pur-kwuh-zit", definition: "A perk or benefit explicitly tied to a job role.", sentence: "Unlimited use of the corporate jet was just one perquisite of the newly negotiated executive contract.", comment: "Where 'perk' comes from." },
+    { word: "Contumacious", phonetic: "kon-choo-mey-shuhs", definition: "Stubbornly or willfully disobedient to authority.", sentence: "The contumacious founder refused to step down even after the board unanimously voted to oust him.", comment: "A $10 word for rebel." },
+    { word: "Vituperate", phonetic: "vahy-too-puh-reyt", definition: "Blame or insult someone in strong or violent language.", sentence: "During the hostile takeover, the opposing CEOs began to vituperate each other publicly on social media.", comment: "Professional mud-slinging." },
+    { word: "Fribble", phonetic: "frib-uhl", definition: "A frivolous or foolish person; to waste time or money on trifles.", sentence: "Rather than investing the windfall wisely, he managed to fribble it away entirely on luxury watches and vacations.", comment: "How most lottery winners go bankrupt." },
+    { word: "Oligopsony", phonetic: "ol-i-gop-suh-nee", definition: "A market in which only a small number of buyers exists for a product.", sentence: "Because only three massive retail chains control distribution, farmers are trapped selling into a brutal oligopsony.", comment: "When buyers gang up to crush sellers." },
+    { word: "Contango", phonetic: "kon-tang-goh", definition: "A situation where the futures price of a commodity is higher than the spot price.", sentence: "The oil market slipped into deep contango as traders anticipated a massive spike in winter demand.", comment: "When the future costs more than the present." },
+    { word: "Fugazi", phonetic: "foo-gah-zee", definition: "Fake, imitation, or completely fabricated; devoid of substance.", sentence: "The entire balance sheet of the shell company turned out to be a total fugazi.", comment: "It's a wazi, it's a woozi." },
+    { word: "Legerdemain", phonetic: "lej-er-duh-mayn", definition: "Skillful use of one's hands when performing conjuring tricks; deception.", sentence: "The CFO's financial legerdemain kept the company's true debt load hidden from investors for three full years.", comment: "Accounting by sleight of hand." },
+    { word: "Profligate", phonetic: "prof-lih-git", definition: "Recklessly extravagant or wasteful in the use of resources.", sentence: "The profligate startup burned through its Series B in eight months on office ping-pong tables and team retreats in Bali.", comment: "Spending like it grows on trees." },
+    { word: "Rapacious", phonetic: "ruh-pay-shuhs", definition: "Aggressively greedy or grasping.", sentence: "The rapacious hedge fund accumulated a controlling stake in the company before anyone even noticed.", comment: "Appetite with no off switch." },
+    { word: "Venal", phonetic: "vee-nl", definition: "Susceptible to bribery; corrupt.", sentence: "The venal regulator overlooked a dozen code violations in exchange for a very generous consulting arrangement.", comment: "For sale to the highest bidder." },
+    { word: "Mendacious", phonetic: "men-day-shuhs", definition: "Not telling the truth; lying.", sentence: "The CEO's mendacious press release described a catastrophic quarter as 'a period of strategic repositioning'.", comment: "Fancy word for shameless liar." },
+    { word: "Pusillanimous", phonetic: "pyoo-suh-lan-uh-muhs", definition: "Showing a lack of courage or determination; timid.", sentence: "The pusillanimous board failed to challenge management on a single issue for seven consecutive years.", comment: "Spineless in a suit." },
+    { word: "Truculent", phonetic: "truhk-yuh-luhnt", definition: "Eager or quick to argue or fight; aggressively defiant.", sentence: "The truculent activist investor sent a forty-page letter demanding the immediate removal of the entire board.", comment: "Aggressive negotiator, putting it mildly." },
+    { word: "Magnate", phonetic: "mag-nayt", definition: "A wealthy and influential person, especially in business or industry.", sentence: "The oil magnate owned three floors of the skyscraper and still complained the offices were too small.", comment: "Boss of bosses, industry edition." },
+    { word: "Plutocrat", phonetic: "ploo-tuh-krat", definition: "A person whose power derives from their wealth.", sentence: "The city's plutocrats held their annual gala to discuss, among other things, how to cut taxes for plutocrats.", comment: "Democracy for those who can afford it." },
+    { word: "Nepotism", phonetic: "nep-uh-tiz-uhm", definition: "The practice of favouring relatives or friends in appointments to positions.", sentence: "The new CEO's first three hires were his college roommate, his brother-in-law, and his golf buddy — pure nepotism.", comment: "Who you know trumping what you know." },
+    { word: "Cronyism", phonetic: "kroh-nee-iz-uhm", definition: "The appointment of friends to positions of authority without proper regard for qualifications.", sentence: "The government contract went to the minister's former schoolmate in a textbook case of cronyism.", comment: "Nepotism without the family discount." },
+    { word: "Kleptocracy", phonetic: "klep-tok-ruh-see", definition: "A government or state in which those in power exploit resources and steal from the people.", sentence: "By the time the regime fell, investigators discovered the kleptocracy had looted over forty billion dollars from national oil revenues.", comment: "Government as organised theft." },
+    { word: "Malfeasance", phonetic: "mal-fee-zuhns", definition: "Wrongdoing, especially by a public official.", sentence: "The audit revealed systematic malfeasance that had been ongoing for a decade under three different finance directors.", comment: "Official wrongdoing with a legal price tag." },
+    { word: "Misfeasance", phonetic: "mis-fee-zuhns", definition: "The performance of a lawful action in an illegal or improper manner.", sentence: "The trustee was found guilty of misfeasance for investing the pension fund in high-risk speculative positions.", comment: "Doing the right thing the very wrong way." },
+    { word: "Nonfeasance", phonetic: "non-fee-zuhns", definition: "Failure to perform an act that is required by law.", sentence: "The director was held liable for nonfeasance after failing to disclose conflicts of interest during the merger.", comment: "The wrongdoing of doing absolutely nothing." },
+    { word: "Embezzlement", phonetic: "em-bez-ul-ment", definition: "Theft or misappropriation of funds placed in one's trust.", sentence: "The trusted bookkeeper embezzled over two million dollars through fake vendor invoices over fifteen quiet years.", comment: "Stealing from those who trusted you most." },
+    { word: "Perfidy", phonetic: "pur-fi-dee", definition: "Deceitfulness and untrustworthiness; treachery.", sentence: "The investment bank's perfidy was complete — it advised the client on the deal while secretly betting against it.", comment: "Betrayal with a briefcase." },
+    { word: "Duplicity", phonetic: "doo-plis-ih-tee", definition: "Deceitfulness; saying one thing and doing another.", sentence: "The fund manager's duplicity shocked even his competitors: he was shorting stocks he publicly recommended as buys.", comment: "Lies with a straight face." },
+    { word: "Subterfuge", phonetic: "sub-tur-fyooj", definition: "Deceit used to achieve one's goal.", sentence: "The merger was approved only through subterfuge; the real intention had been to shut it down from the start.", comment: "Trickery with a plan." },
+    { word: "Machination", phonetic: "mak-ih-nay-shun", definition: "A plot or scheme, especially one that is sinister or underhand.", sentence: "The shareholders discovered the machinations behind the leveraged buyout only after losing control of the company.", comment: "Scheming done in expensive offices." },
+    { word: "Skulduggery", phonetic: "skul-dug-uh-ree", definition: "Underhand, unscrupulous, or dishonest behavior or activities.", sentence: "Decades of corporate skulduggery finally caught up with the conglomerate when a former VP turned whistleblower.", comment: "Cartoon-villain word for real-world villainy." },
+    { word: "Braggadocio", phonetic: "brag-uh-doh-shee-oh", definition: "Boastful or arrogant behavior.", sentence: "His braggadocio at the conference — claiming a thirty percent annual return — collapsed when due diligence revealed the fund had barely broken even.", comment: "Loud before the numbers arrive." },
+    { word: "Bombastic", phonetic: "bom-bas-tik", definition: "High-sounding language with little meaning; inflated.", sentence: "The CEO's bombastic shareholder letter promised to 'revolutionize human experience' — the company sold insurance.", comment: "Big words, empty rooms." },
+    { word: "Grandiloquent", phonetic: "gran-dil-uh-kwuhnt", definition: "Pompous or extravagant in language, style, or manner.", sentence: "Her grandiloquent pitch deck used the phrase 'paradigm disruption' eleven times without ever explaining what the product did.", comment: "The linguistic equivalent of a suit that's too big." },
+    { word: "Mellifluous", phonetic: "muh-lif-loo-uhs", definition: "Sweet or musical; pleasant to hear.", sentence: "The con man's mellifluous voice had investors reaching for their cheque books before he finished his first sentence.", comment: "The snake charmer's greatest gift." },
+    { word: "Garrulous", phonetic: "gar-uh-luhs", definition: "Excessively talkative, especially on trivial matters.", sentence: "The garrulous CFO talked for forty minutes straight at the analyst call without once addressing the actual question.", comment: "Verbal quantity, intellectual poverty." },
+    { word: "Loquacious", phonetic: "loh-kway-shuhs", definition: "Tending to talk a great deal; talkative.", sentence: "The loquacious banker dominated every conference call, leaving no room for questions from anyone else.", comment: "The person who never lets silence happen." },
+    { word: "Laconic", phonetic: "luh-kon-ik", definition: "Using very few words to express a great deal.", sentence: "His entire response to the takeover bid was a single, laconic email: 'No.'", comment: "The verbal opposite of a press release." },
+    { word: "Sanguine", phonetic: "sang-gwin", definition: "Optimistic, especially in a difficult situation.", sentence: "Analysts were less sanguine than management about the turnaround timeline, noting the company had missed targets for seven years.", comment: "Optimism that ignores the facts." },
+    { word: "Phlegmatic", phonetic: "fleg-mat-ik", definition: "Having an unemotional and stolidly calm disposition.", sentence: "The phlegmatic trader didn't even blink when the position moved thirty percent against him — he had seen worse.", comment: "Ice water in the veins." },
+    { word: "Choleric", phonetic: "kol-er-ik", definition: "Bad-tempered or irritable.", sentence: "The choleric founder slammed his laptop shut mid-meeting after the board refused to approve his acquisition target.", comment: "Hot-headed in a cool business world." },
+    { word: "Melancholy", phonetic: "mel-uhn-kol-ee", definition: "A feeling of pensive sadness, typically with no obvious cause.", sentence: "A familiar melancholy settled over the trading floor in the fourth consecutive losing quarter.", comment: "The ambiance of a bear market." },
+    { word: "Torpor", phonetic: "tor-pur", definition: "A state of physical or mental inactivity; lethargy.", sentence: "The company had fallen into complete torpor; no major product launched for five years, no talent hired, no strategy articulated.", comment: "Where great companies go to die." },
+    { word: "Inertia", phonetic: "in-ur-shuh", definition: "A tendency to do nothing or remain unchanged.", sentence: "Corporate inertia kept the company using the same failing strategy for a decade because changing it required admitting failure.", comment: "Staying still when you should be running." },
+    { word: "Stagnation", phonetic: "stag-nay-shun", definition: "The state of not flowing or moving; lack of activity, growth, or development.", sentence: "A decade of stagnation had left the once-dominant brand irrelevant, overtaken by leaner competitors on every metric.", comment: "Not dying, just not living either." },
+    { word: "Moribund", phonetic: "mor-ih-bund", definition: "At the point of death; in terminal decline.", sentence: "The moribund chain of department stores announced its hundredth store closure of the year.", comment: "Still technically alive." },
+    { word: "Ossified", phonetic: "os-ih-fyd", definition: "Turned rigid and stiff; unable to change due to years of habit.", sentence: "The ossified management team rejected remote work, digital transformation, and any idea that didn't originate from a golf course.", comment: "Calcified thinking in a fast-moving world." },
+    { word: "Atrophy", phonetic: "at-ruh-fee", definition: "Gradually decline in effectiveness or vigor due to underuse.", sentence: "Without continued investment, even the strongest brand will atrophy into irrelevance within a decade.", comment: "Success rotting quietly from neglect." },
+    { word: "Entropy", phonetic: "en-truh-pee", definition: "A gradual decline into disorder.", sentence: "Left without strong management, the organization slid into entropy — missed deadlines, missed targets, missed opportunities.", comment: "Chaos creeping in when no one's watching." },
+    { word: "Capricious", phonetic: "kuh-prish-uhs", definition: "Given to sudden and unaccountable changes of mood or behavior.", sentence: "The capricious CEO changed the company strategy at every all-hands meeting, leaving employees perpetually confused.", comment: "Unpredictable at the worst possible time." },
+    { word: "Mercurial", phonetic: "mur-kyoor-ee-ul", definition: "Subject to sudden or unpredictable changes of mood.", sentence: "His mercurial temperament meant investors never knew which version of him they'd get at an earnings call.", comment: "A liability in the boardroom." },
+    { word: "Intransigent", phonetic: "in-tran-suh-juhnt", definition: "Unwilling to change one's views or to agree.", sentence: "The intransigent negotiator refused every compromise, even as the deal was dying on the table around him.", comment: "Stubborn past the point of reason." },
+    { word: "Recalcitrant", phonetic: "rih-kal-sih-truhnt", definition: "Obstinately uncooperative toward authority or discipline.", sentence: "The recalcitrant board member refused to sign off on the audit for six straight months, paralyzing the company.", comment: "Difficult as a full-time job." },
+    { word: "Obstreperous", phonetic: "ob-strep-er-uhs", definition: "Noisy and difficult to control.", sentence: "The obstreperous activist shareholder heckled management from the floor of the annual general meeting for forty minutes.", comment: "A human foghorn with a proxy." },
+    { word: "Querulous", phonetic: "kwer-uh-luhs", definition: "Complaining in a petulant or whining manner.", sentence: "The querulous analyst issued his thirty-seventh downgrade note in two years, always unhappy with results that beat every estimate.", comment: "Professional misery." },
+    { word: "Petulant", phonetic: "pech-uh-luhnt", definition: "Childishly sulky or bad-tempered.", sentence: "The petulant billionaire rage-tweeted his displeasure at the regulator at 2am, tanking his own stock by twelve percent.", comment: "Throwing toys from the private jet." },
+    { word: "Irascible", phonetic: "ih-ras-ih-buhl", definition: "Having or showing a tendency to be easily angered.", sentence: "The irascible founder was famous for firing people in the lift and re-hiring them by email an hour later.", comment: "A short fuse in an expensive suit." },
+    { word: "Cantankerous", phonetic: "kan-tang-ker-uhs", definition: "Bad-tempered, argumentative, and uncooperative.", sentence: "The cantankerous chairman had blocked twelve CEO candidates in two years without ever explaining why.", comment: "Difficult for sport." },
+    { word: "Acrimony", phonetic: "ak-ruh-moh-nee", definition: "Bitterness or ill feeling.", sentence: "The partnership dissolved in acrimony after the two founders could no longer agree on the location of the coffee machine.", comment: "How billion-dollar businesses end." },
+    { word: "Rancor", phonetic: "rang-ker", definition: "Bitterness or resentfulness, especially when long-standing.", sentence: "Years of rancor between the two divisions made the merger feel less like a union and more like a shotgun wedding.", comment: "Grudges with interest." },
+    { word: "Ignominy", phonetic: "ig-nuh-min-ee", definition: "Public shame or disgrace.", sentence: "The banker's ignominy was complete when the fraud charge appeared on the front page the same morning as his lifetime achievement award.", comment: "Shame delivered in public." },
+    { word: "Opprobrium", phonetic: "uh-proh-bree-uhm", definition: "Harsh criticism or censure; public disgrace.", sentence: "The company faced withering opprobrium after the data breach exposed fifty million customer records.", comment: "Shame with commentary." },
+    { word: "Execrable", phonetic: "ek-si-kruh-buhl", definition: "Extremely bad or unpleasant.", sentence: "The execrable customer service record — ranked last in every survey — finally cost them the contract renewal.", comment: "Bad beyond the usual range of bad." },
+    { word: "Abysmal", phonetic: "uh-biz-muhl", definition: "Extremely bad; appalling.", sentence: "The product launch was abysmal; both versions crashed on opening day and the support line went unanswered for forty-eight hours.", comment: "Spectacularly, almost impressively terrible." },
+    { word: "Egregious", phonetic: "ih-gree-juhs", definition: "Outstandingly bad; shocking.", sentence: "The egregious overcharging — billing a hundred dollars for a ten-cent bolt — finally triggered the inspector general's investigation.", comment: "Bad enough to be legendary." },
+    { word: "Flagrant", phonetic: "flay-gruhnt", definition: "Conspicuously or obviously offensive.", sentence: "The flagrant breach of the non-compete agreement included setting up an identical business in the same office building.", comment: "Audacity dressed as a business strategy." },
+    { word: "Brazen", phonetic: "bray-zuhn", definition: "Bold and without shame.", sentence: "In a brazen move, the CFO expensed his entire family vacation as a 'client entertainment' event.", comment: "Shamelessness that respects no rules." },
+    { word: "Insolent", phonetic: "in-suh-luhnt", definition: "Showing a rude and arrogant lack of respect.", sentence: "The insolent analyst told the CEO during the conference call that his guidance was 'frankly fictional' and hung up.", comment: "Truthful but unemployable." },
+    { word: "Impertinent", phonetic: "im-pur-tuh-nuhnt", definition: "Not showing proper respect; rude.", sentence: "The board considered every question about executive pay impertinent, regardless of how diplomatically it was phrased.", comment: "Rude, apparently, to ask for accountability." },
+    { word: "Impudent", phonetic: "im-pyuh-duhnt", definition: "Not showing due respect; rash.", sentence: "The impudent junior associate sent the memo to the entire partnership by accident, including the part where he called them all fossils.", comment: "Career-ending confidence." },
+    { word: "Audacious", phonetic: "aw-day-shuhs", definition: "Showing a willingness to take surprisingly bold risks.", sentence: "The audacious bid for the rival company — three times its market cap — was either genius or lunacy, and no one knew which yet.", comment: "Either a visionary or a fool." },
+    { word: "Temerity", phonetic: "tuh-mer-ih-tee", definition: "Excessive confidence or boldness; audacity.", sentence: "He had the temerity to request a raise two weeks after the company's worst quarter in twenty years.", comment: "Boldness that skips the self-awareness part." },
+    { word: "Hubris", phonetic: "hyoo-bris", definition: "Excessive pride or self-confidence, especially when preceding a fall.", sentence: "The CEO's hubris peaked when he named the new headquarters 'Apex Tower' — six months before the bankruptcy filing.", comment: "Pride that writes itself a tragedy." },
+    { word: "Nemesis", phonetic: "nem-uh-sis", definition: "The inescapable agent of one's downfall.", sentence: "Regulation became the company's nemesis — every expansion plan met a new law that shut it down.", comment: "What comeuppance rides in on." },
+    { word: "Schadenfreude", phonetic: "shah-den-froy-duh", definition: "Pleasure derived from another person's misfortune.", sentence: "Wall Street barely concealed its schadenfreude when the overvalued, overhyped unicorn crashed on its first day of trading.", comment: "Popcorn at someone else's disaster." },
+    { word: "Zeitgeist", phonetic: "tsyt-gyst", definition: "The defining spirit or mood of a particular period of history.", sentence: "The startup perfectly captured the zeitgeist — sustainability, AI, and remote work — and raised fifty million on that alone.", comment: "Put your finger on the cultural pulse." },
+    { word: "Angst", phonetic: "angkst", definition: "A feeling of deep anxiety or dread.", sentence: "A deep existential angst settled over the firm when the ChatGPT demo threatened to automate their entire analyst class.", comment: "Dread for the thinking person." },
+    { word: "Weltanschauung", phonetic: "vel-tahn-show-oong", definition: "A comprehensive conception or image of the universe and humanity's relation to it; worldview.", sentence: "His entire investment framework was less a strategy and more a Weltanschauung — a sweeping belief that technology would eat everything.", comment: "Worldview, but make it German." },
+    { word: "Schaffen", phonetic: "shah-fen", definition: "The act of creating or producing something with purpose and effort.", sentence: "The relentless schaffen embedded in the company's culture — build, test, ship, repeat — was what separated it from its slower rivals.", comment: "Purposeful creation in one word." },
+    { word: "Ostentation", phonetic: "os-ten-tay-shun", definition: "The pretentious or showy display of wealth and luxury.", sentence: "The ostentation of the launch party — Champagne fountains, celebrity performers, live wolves — led investors to wonder where the product was.", comment: "When the show costs more than the substance." },
+    { word: "Flamboyant", phonetic: "flam-boy-uhnt", definition: "Tending to attract attention because of confidence, style, and exuberance.", sentence: "The flamboyant founder arrived at his own IPO roadshow in a helicopter, wearing a cape, which somehow only increased investor interest.", comment: "Personality as a business strategy." },
+    { word: "Rococo", phonetic: "ruh-koh-koh", definition: "Elaborately ornate; excessively intricate and complicated.", sentence: "The compensation structure was a rococo nightmare of LTIP tranches, EBITDA hurdles, and rolling three-year targets that no one could fully explain.", comment: "Complexity for complexity's sake." },
+    { word: "Byzantine", phonetic: "biz-un-teen", definition: "Excessively complicated and devious.", sentence: "The corporate structure involved forty-seven entities across eleven jurisdictions — a byzantine web designed to confuse regulators.", comment: "Complex on purpose." },
+    { word: "Kafkaesque", phonetic: "kaf-kuh-esk", definition: "Characterized by senseless, disorienting, often nightmarish bureaucracy.", sentence: "Applying for the government grant was a Kafkaesque ordeal: the form asked for references before you were registered, and you needed a registration to get references.", comment: "When bureaucracy eats itself." },
+
+    { word: "Palimpsest", phonetic: "pal-imp-sest", definition: "Something altered or changed but still bearing visible traces of an earlier form.", sentence: "The company was a corporate palimpsest — the new branding barely concealing a failed predecessor that investors hadn't forgotten.", comment: "History that refuses to fully erase." },
+    { word: "Anachronism", phonetic: "uh-nak-ruh-niz-uhm", definition: "A thing belonging to a period other than that in which it exists; something out of date.", sentence: "The fax-only invoice system was a complete anachronism in a company that claimed to be a fintech disruptor.", comment: "The dinosaur in the server room." },
+    { word: "Simulacrum", phonetic: "sim-yuh-lay-kruhm", definition: "An image or representation; an unsatisfactory imitation.", sentence: "The product was a mere simulacrum of innovation — the same chip in a new case, priced forty percent higher.", comment: "The copy pretending to be the original." },
+    { word: "Ersatz", phonetic: "er-zahts", definition: "Made or used as a substitute, typically an inferior one.", sentence: "What the pitch deck called 'AI-driven' turned out to be an ersatz algorithm that was just a spreadsheet with a chatbot face.", comment: "Fake with a premium price tag." },
+    { word: "Spurious", phonetic: "spyoo-ree-uhs", definition: "Not being what it purports to be; false or fake.", sentence: "The consultant presented a spurious correlation between coffee consumption and stock market returns with complete confidence.", comment: "Impressive-sounding nonsense." },
+    { word: "Fatuous", phonetic: "fach-oo-uhs", definition: "Silly and pointless.", sentence: "The fatuous company motto — 'Connecting humans to their best future selves' — was printed on every coffee cup in the building.", comment: "Profound on the surface, empty underneath." },
+    { word: "Vapid", phonetic: "vap-id", definition: "Offering nothing that is stimulating or challenging; insipid.", sentence: "The keynote was forty-five minutes of vapid platitudes that could have been replaced by a single slide reading: 'Work harder'.", comment: "Calorically empty content." },
+    { word: "Banal", phonetic: "buh-nal", definition: "So lacking in originality as to be obvious and boring.", sentence: "The 'innovation strategy' was breathtakingly banal: hire consultants, run workshops, make a chart, do nothing.", comment: "Corporate creativity at its finest." },
+    { word: "Trite", phonetic: "tryt", definition: "Overused and consequently of little import; lacking originality.", sentence: "The resignation letter was refreshingly honest — 'The culture you describe is trite, the product is mediocre, the meetings are endless.'", comment: "The dictionary's verdict on motivational posters." },
+    { word: "Platitudinous", phonetic: "plat-ih-tyoo-dih-nuhs", definition: "Characterized by dull remarks used too often to be thought original.", sentence: "His platitudinous speech — 'people are our greatest asset' — was delivered the same week he laid off a third of the workforce.", comment: "Words that mean nothing said with great feeling." },
+    { word: "Solipsism", phonetic: "sol-ip-siz-uhm", definition: "The view that the self is all that can be known to exist; extreme self-absorption.", sentence: "His leadership style bordered on solipsism — he genuinely believed that if he hadn't thought of an idea, it wasn't worth thinking.", comment: "The universe starring one person." },
+    { word: "Narcissism", phonetic: "nar-suh-siz-uhm", definition: "Excessive interest in or admiration of oneself.", sentence: "The narcissism of the founder was legendary; his office contained seventeen portraits of himself and a single chart showing his net worth over time.", comment: "Self-love at scale." },
+    { word: "Credulous", phonetic: "krej-uh-luhs", definition: "Having or showing too great a readiness to believe things.", sentence: "The credulous investors poured in money without a single question — the promise of 300 percent annual returns apparently seemed entirely reasonable.", comment: "Gullible in an expensive suit." },
+    { word: "Gullible", phonetic: "gul-uh-buhl", definition: "Easily persuaded to believe something; unjustifiably naive.", sentence: "The gullible partnership bought the entire story: the patents, the pipeline, the partnerships — all of which turned out to be fictional.", comment: "The prey every fraudster hunts." },
+    { word: "Naïve", phonetic: "nah-eev", definition: "Showing a lack of experience, wisdom, or judgment.", sentence: "It was naïve to believe that a company burning cash at that rate would find a profitable business model 'once they scaled'.", comment: "Optimism without the data to support it." },
+    { word: "Perspicacious", phonetic: "pur-spuh-kay-shuhs", definition: "Having a ready insight; shrewd.", sentence: "The perspicacious analyst spotted the inventory discrepancy two quarters before the restatement was announced.", comment: "Seeing what others miss." },
+    { word: "Sagacious", phonetic: "suh-gay-shuhs", definition: "Having or showing keen mental discernment and good judgment.", sentence: "The sagacious investor quietly bought the beaten-down stock for two years while everyone else was still writing its obituary.", comment: "Smart in a way that pays, eventually." },
+    { word: "Prescient", phonetic: "presh-ee-uhnt", definition: "Having or showing knowledge of events before they take place.", sentence: "Her prescient 2019 memo about pandemic supply chain risk became required reading at every major logistics company two years later.", comment: "Right before anyone else had a reason to be." },
+    { word: "Clairvoyant", phonetic: "klair-voy-uhnt", definition: "Able to perceive things others can't; unusually perceptive.", sentence: "He wasn't clairvoyant — he just read the footnotes in the 10-K that everyone else ignored.", comment: "The competitive advantage of actually reading." },
+    { word: "Astute", phonetic: "uh-styoot", definition: "Having an ability to accurately assess situations or people.", sentence: "The astute negotiator noticed the seller was anxious to close before the quarter ended — and used that entirely to her advantage.", comment: "Sharp where it counts." },
+    { word: "Shrewd", phonetic: "shrood", definition: "Having sharp powers of judgment; clever in practical affairs.", sentence: "The shrewd investor passed on three hundred meetings before writing a single cheque, then made forty times his money on the first one.", comment: "Patient intelligence at work." },
+    { word: "Wily", phonetic: "wy-lee", definition: "Skilled at gaining advantage; devious.", sentence: "The wily operator had structured the deal so that every possible outcome benefited him and every downside fell on his partners.", comment: "Clever with questionable ethics." },
+    { word: "Canny", phonetic: "kan-ee", definition: "Having shrewd judgment; cautious and shrewd, especially in money matters.", sentence: "The canny buyer waited eighteen months, let the seller's other deals fall through, then offered forty cents on the dollar and closed in a week.", comment: "Patience and intelligence combined." },
+    { word: "Parochial", phonetic: "puh-roh-kee-uhl", definition: "Having a limited or narrow outlook or scope.", sentence: "The parochial management team refused to internationalize the product despite multiple acquisition offers from markets that were actively begging for it.", comment: "Thinking small in a big world." },
+    { word: "Myopic", phonetic: "my-op-ik", definition: "Lacking imagination, foresight, or intellectual insight; short-sighted.", sentence: "The myopic strategy sacrificed long-term brand equity to hit a quarterly sales number nobody would remember in six months.", comment: "Brilliant for Q3, disastrous for Q4 onwards." },
+    { word: "Shortsighted", phonetic: "short-syt-id", definition: "Lacking foresight; thinking only of immediate considerations.", sentence: "Cutting the R&D budget to hit earnings was shortsighted; it saved money today and destroyed competitiveness for the next decade.", comment: "Trading the future for today's applause." },
+    { word: "Impecunious", phonetic: "im-puh-kyoo-nee-uhs", definition: "Having little or no money.", sentence: "Once the most feared trader on the floor, he now lived impecuniously in a studio flat after the collapse wiped him out.", comment: "Broke, but with a sophisticated vocabulary." },
+    { word: "Insolvent", phonetic: "in-sol-vuhnt", definition: "Unable to pay debts owed.", sentence: "The company had been technically insolvent for three years while management issued rosy guidance and collected performance bonuses.", comment: "Bankrupt in the footnotes, confident in the press release." },
+    { word: "Destitute", phonetic: "des-tih-toot", definition: "Without the basic necessities of life; extremely poor.", sentence: "The scheme left thousands of pensioners utterly destitute, their savings replaced by shares in a company worth nothing.", comment: "Poverty caused by someone else's greed." },
+    { word: "Profiteer", phonetic: "prof-uh-teer", definition: "A person who takes unfair advantage of scarce goods or a difficult situation to make exorbitant profits.", sentence: "The allegations of war profiteering were politically damaging, even if technically nothing the company had done was illegal.", comment: "Legal exploitation, moral catastrophe." },
+    { word: "Usurer", phonetic: "yoo-zhur-ur", definition: "A moneylender who charges exorbitant interest.", sentence: "In modern guise, the payday lender was little more than a licensed usurer, charging four hundred percent APR to the most vulnerable customers.", comment: "Ancient crime, modern license." },
+    { word: "Charlatanism", phonetic: "shar-luh-tun-iz-uhm", definition: "Deception using fraudulent claims of expertise and knowledge.", sentence: "The wellness company's entire scientific foundation was charlatanism — the clinical trials were conducted on twelve people including the founders' families.", comment: "Snake oil with a startup valuation." },
+    { word: "Quackery", phonetic: "kwak-uh-ree", definition: "Dishonest practices and claims to have special knowledge in some field.", sentence: "The financial quackery was breathtaking — a newsletter promising twenty percent monthly returns with zero risk, delivered on time by a man who had never worked in finance.", comment: "Fraud with confidence." },
+    { word: "Humbug", phonetic: "hum-bug", definition: "Deceptive or false talk or behavior; a person who is not what they claim to be.", sentence: "'The whole ESG certification was humbug,' said the whistleblower — every metric had been massaged to achieve the rating they had already decided to pursue.", comment: "Victorian word for modern-day PR spin." },
+    { word: "Bamboozle", phonetic: "bam-boo-zuhl", definition: "Fool or cheat someone; perplex or confuse.", sentence: "The complex fee structure was designed to bamboozle investors into thinking the net returns were significantly higher than they actually were.", comment: "Confusion as a revenue model." },
+    { word: "Hoodwink", phonetic: "hood-wingk", definition: "Deceive or trick someone.", sentence: "The promoter hoodwinked a thousand retail investors before the Securities Commission finally pulled his licence.", comment: "Old-fashioned con with new-fashioned tools." },
+    { word: "Flimflam", phonetic: "flim-flam", definition: "Nonsensical or insincere talk; a confidence trick.", sentence: "Two pages of the term sheet were pure flimflam — legal-sounding clauses that said nothing and bound no one.", comment: "Nonsense dressed as substance." },
+    { word: "Bluster", phonetic: "blus-tur", definition: "Talk in a loud, aggressive, or threatening way with little effect.", sentence: "All the executive blustered for twenty minutes but never once answered the question the analyst had asked.", comment: "Noise as a substitute for content." },
+    { word: "Blather", phonetic: "blath-ur", definition: "Talk at length in a foolish or inconsequential way.", sentence: "He blathered on about disruption and paradigms for an hour, failing to explain what the company actually made.", comment: "Words multiplying while meaning divides." },
+    { word: "Prattle", phonetic: "prat-ul", definition: "Talk at length in a foolish or inconsequential way.", sentence: "The investor presentation devolved into aimless prattle about the founder's personal journey when the financial questions got too specific.", comment: "Noise from the mouth, silence from the brain." },
+    { word: "Equivocate", phonetic: "ih-kwiv-uh-kayt", definition: "Use ambiguous language so as to conceal the truth or avoid commitment.", sentence: "The CEO equivocated brilliantly when asked if they were in merger talks, saying 'we are always engaged in strategic dialogue' with total composure.", comment: "Saying nothing at length." },
+    { word: "Prevaricate", phonetic: "prih-var-ih-kayt", definition: "Speak or act in an evasive way.", sentence: "The politician prevaricated for twelve minutes in response to a yes-or-no question about whether he owned shares in the company he had just regulated.", comment: "Professional answer-avoidance." },
+    { word: "Vacillate", phonetic: "vas-uh-layt", definition: "Waver between different opinions or actions; be indecisive.", sentence: "The vacillating board changed the company's strategic direction four times in eighteen months, each time with great fanfare and no results.", comment: "Decisive about being indecisive." },
+    { word: "Procrastinate", phonetic: "pruh-kras-tuh-nayt", definition: "Delay or postpone action; put off doing something.", sentence: "The company procrastinated on digital transformation for so long that by the time they started, three competitors had already finished.", comment: "Deferring defeat artfully." },
+    { word: "Temporize", phonetic: "tem-puh-ryz", definition: "Avoid making a decision or committing oneself in order to gain time.", sentence: "The CEO temporized through three board meetings, hoping the problem would resolve itself — it did not.", comment: "Stalling as strategy." },
+    { word: "Dither", phonetic: "dith-ur", definition: "Be indecisive; act nervously or in a confused way.", sentence: "Management dithered so long on the acquisition that the target was snapped up by a competitor who moved in forty-eight hours.", comment: "How opportunities evaporate." },
+    { word: "Iniquitous", phonetic: "ih-nik-wuh-tuhs", definition: "Grossly unfair and morally wrong.", sentence: "The iniquitous carried interest rules allowed billionaire fund managers to pay lower taxes than the assistants who booked their travel.", comment: "Unfair and legally protected." },
+    { word: "Nefarious", phonetic: "nih-fair-ee-uhs", definition: "Wicked or criminal.", sentence: "The nefarious scheme involved seventeen offshore accounts, three shell companies, and one surprisingly willing notary public in the Cayman Islands.", comment: "Evil with paperwork." },
+    { word: "Infamous", phonetic: "in-fuh-muhs", definition: "Well known for some bad quality or deed.", sentence: "The infamous memo — advising traders to 'rip the faces off' clients — became the most damaging internal document in the bank's history.", comment: "Known for precisely the wrong reasons." },
+    { word: "Notorious", phonetic: "noh-tor-ee-uhs", definition: "Famous or well known, typically for something bad.", sentence: "The notorious short seller's reports had destroyed six companies' share prices in twelve months, earning both enemies and enormous profits.", comment: "Famous for making powerful people furious." },
+    { word: "Reprehensible", phonetic: "rep-ruh-hen-suh-buhl", definition: "Deserving censure or condemnation.", sentence: "The board's behavior was reprehensible — approving a record bonus package the same week it announced mass layoffs.", comment: "So bad it warrants a noun." },
+    { word: "Unconscionable", phonetic: "un-kon-shuh-nuh-buhl", definition: "Not right or reasonable; shockingly unfair or unjust.", sentence: "The unconscionable interest rate on the loan — ninety percent per annum — targeted customers with no other options.", comment: "Beyond what conscience permits." },
+    { word: "Reprobate", phonetic: "rep-ruh-bayt", definition: "An unprincipled person; morally depraved.", sentence: "The regulatory file on the broker read like a case study in reprobate behavior — fraud, forgery, fabrication, and that was just the F section.", comment: "Moral failure as a lifestyle choice." },
+    { word: "Scoundrel", phonetic: "skown-druhl", definition: "A dishonest or unscrupulous person.", sentence: "The founding investor called the board members scoundrels openly at the AGM, which was technically disorderly but factually hard to dispute.", comment: "Old word, timeless type." },
+    { word: "Rogue", phonetic: "rohg", definition: "A dishonest or mischievous person; operating outside normal conventions.", sentence: "The rogue trader had concealed a two-billion-dollar loss for eighteen months using a bookkeeping trick so simple no one believed anyone had tried it.", comment: "Inside job with a creative flair." },
+    { word: "Charlatan", phonetic: "shar-luh-tun", definition: "A person falsely claiming to have a special knowledge or skill.", sentence: "The charlatan raised forty million claiming to have developed a perpetual energy storage solution — the science had been debunked in 1847.", comment: "Fraudster with technical vocabulary." },
+    { word: "Mountebank", phonetic: "mown-tuh-bangk", definition: "A person who deceives others, especially in order to get money from them.", sentence: "The investment mountebank had successfully run six 'exclusive opportunity' schemes before anyone connected the dots between the disappearing principals.", comment: "Con artist with a press release." },
+    { word: "Impostor", phonetic: "im-pos-tur", definition: "A person who pretends to be someone else in order to deceive others.", sentence: "He had presented himself as a Harvard MBA for twelve years — the impostor was only caught when the actual Harvard graduate joined the firm.", comment: "Success through borrowed credentials." },
+    { word: "Jackal", phonetic: "jak-ul", definition: "A person who serves or does dishonest work for another.", sentence: "The asset-stripping firm was dismissed by its critics as mere jackals — swooping in to pick apart struggling companies.", comment: "Scavenger in a tailored suit." },
+    { word: "Parasite", phonetic: "par-uh-syt", definition: "A person who exploits others and gives nothing in return.", sentence: "His critics called him a corporate parasite — acquiring underperforming businesses, cutting everything to the bone, and leaving before the consequences arrived.", comment: "Profitable extraction, zero value added." },
+    { word: "Predator", phonetic: "pred-uh-tur", definition: "A person or company that ruthlessly exploits others.", sentence: "The corporate predator had acquired and liquidated eleven businesses in eight years, each time walking away enriched while employees were left unemployed.", comment: "Hunter of balance sheets." },
+    { word: "Vulture", phonetic: "vul-chur", definition: "A person who profits from the misfortune of others.", sentence: "The vulture fund bought the defaulted sovereign debt at eleven cents on the dollar and sued for full repayment plus accrued interest in a New York court.", comment: "Efficiency in its most cold-blooded form." },
+    { word: "Carpetbagger", phonetic: "kar-pit-bag-ur", definition: "A person perceived as an exploitative or manipulative outsider.", sentence: "Local business owners dismissed the private equity buyers as carpetbaggers who would gut the workforce and flip the company within three years.", comment: "Opportunist who doesn't plan to stay." },
+    { word: "Opportunist", phonetic: "op-ur-tyoo-nist", definition: "A person who exploits circumstances to gain immediate advantage.", sentence: "The serial opportunist had built his entire career on arriving at companies' worst moments and extracting concessions nobody else could negotiate.", comment: "Right place, right timing, no scruples." },
+    { word: "Dilettante", phonetic: "dil-uh-tahnt", definition: "A person who cultivates an area of interest superficially; an amateur.", sentence: "The VC was a dilettante investor in biotech — enthusiastic about the sector but incapable of distinguishing peer-reviewed science from a sales deck.", comment: "Fascinated but not knowledgeable." },
+    { word: "Neophyte", phonetic: "nee-uh-fyt", definition: "A person who is new to a subject, skill, or belief.", sentence: "The neophyte analyst marked every stock a Buy and could not understand why his recommendations were being quietly ignored.", comment: "Enthusiasm without experience." },
+    { word: "Tyro", phonetic: "ty-roh", definition: "A beginner or novice.", sentence: "Even a complete tyro could see the company's cash burn rate was unsustainable from the first page of the annual report.", comment: "Newbie in a world of wolves." },
+    { word: "Ingenue", phonetic: "an-zhuh-nyoo", definition: "An innocent or unsophisticated person.", sentence: "The ingenue founder was blindsided by the aggressive terms the VC slipped into the final term sheet two hours before signing.", comment: "Naive in negotiations." },
+    { word: "Plenipotentiary", phonetic: "plen-ih-puh-ten-shuh-ree", definition: "A person, especially a diplomat, invested with the full power to act.", sentence: "As the founder sent a plenipotentiary to negotiate the merger, the board realized they had no idea what terms had been agreed.", comment: "Delegated authority with enormous scope." },
+    { word: "Emissary", phonetic: "em-ih-ser-ee", definition: "A person sent on a special mission as a diplomatic representative.", sentence: "He served as an emissary between the two warring factions of the board, conveying messages neither side was willing to send directly.", comment: "Diplomatic errand runner." },
+    { word: "Intermediary", phonetic: "in-tur-mee-dee-er-ee", definition: "A person who acts as a link between people in order to try to bring about an agreement.", sentence: "The intermediary pocketed a commission on both sides of the deal — legally, just barely, and definitely not in anyone else's interest.", comment: "Middleman, every deal has one." },
+    { word: "Broker", phonetic: "broh-kur", definition: "A person who buys and sells on behalf of others; a negotiator.", sentence: "The broker steered clients exclusively toward funds paying the highest trailer fees — the clients' interests were an afterthought.", comment: "Agent of transactions, not always of your interests." },
+    { word: "Huckster", phonetic: "huk-stur", definition: "A person who sells things aggressively or dishonestly.", sentence: "The IPO roadshow transformed the cautious founder into a polished huckster — promising moonshots to institutional investors who should have known better.", comment: "Sales at the expense of truth." },
+    { word: "Flimflammer", phonetic: "flim-flam-er", definition: "A person who swindles using tricks and deceptions.", sentence: "Everyone at the conference had dealt with flimflammers before — but this one was so polished, so referenced, so utterly convincing.", comment: "Con artistry at a professional level." },
+    { word: "Mercenary", phonetic: "mur-suh-ner-ee", definition: "Primarily motivated by financial gain rather than ideals.", sentence: "The consultant's advice was purely mercenary — each recommendation happened to involve a service his firm charged five hundred dollars an hour to provide.", comment: "Hired without loyalty, available to all." },
+    { word: "Veracious", phonetic: "vuh-ray-shuhs", definition: "Speaking or representing the truth.", sentence: "The famously veracious analyst lost her job for publishing exactly what the data showed, rather than what the investment banking desk needed clients to believe.", comment: "Truthful in a business where that's a liability." },
+    { word: "Candid", phonetic: "kan-did", definition: "Truthful and straightforward; frank.", sentence: "The board found his candid assessment of the company's prospects deeply uncomfortable — which told him everything he needed to know.", comment: "Honesty in a room of optimists." },
+    { word: "Forthright", phonetic: "forth-rait", definition: "Direct and outspoken; offering information freely and readily.", sentence: "Her forthright assessment of the due diligence risks saved the fund from a disastrous acquisition that everyone else was too polite to challenge.", comment: "Saying it when it needs saying." },
+    { word: "Limpid", phonetic: "lim-pid", definition: "Completely clear and transparent.", sentence: "His financial explanations were limpid and precise — the only CFO in the room who seemed to want investors to actually understand the numbers.", comment: "Clarity as competitive advantage." },
+    { word: "Pellucid", phonetic: "puh-loo-sid", definition: "Translucently clear; easily understood.", sentence: "The pellucid balance sheet was almost suspicious — most acquisitive companies don't have financials this easy to read.", comment: "So clear it requires a second look." },
+    { word: "Lucid", phonetic: "loo-sid", definition: "Expressed clearly; easy to understand.", sentence: "For the first time in ten years, the annual report was lucid — the new CFO had banned jargon entirely.", comment: "Comprehensibility as a gift." },
+    { word: "Cogent", phonetic: "koh-juhnt", definition: "Clear, logical, and convincing.", sentence: "The bear case was cogent and well documented; the problem was it had also been cogent for three consecutive years when the stock kept rising.", comment: "Right in theory, early in practice." },
+    { word: "Trenchant", phonetic: "tren-chuhnt", definition: "Vigorous or incisive in expression or style.", sentence: "His trenchant analysis demolished the consensus view in two pages that the sell-side had spent the previous year constructing.", comment: "Sharp enough to cut through the noise." },
+    { word: "Incisive", phonetic: "in-sy-siv", definition: "Intelligently analytical and clear-thinking.", sentence: "The incisive cross-examination revealed that the CEO had not understood his own financial statements.", comment: "Getting to the point through the noise." },
+    { word: "Mordant", phonetic: "mor-duhnt", definition: "Having or showing a sharp or critical quality; biting.", sentence: "His mordant commentary on the quarterly results — 'guided for growth, achieved spectacular shrinkage' — made the transcript go viral.", comment: "Wit with an acid edge." },
+    { word: "Sardonic", phonetic: "sar-don-ik", definition: "Grimly mocking or cynical.", sentence: "The sardonic short seller's research report title was simply: 'Come On Now'.", comment: "Mockery dressed as analysis." },
+    { word: "Caustic", phonetic: "kaw-stik", definition: "Sarcastic in a scathing and bitter way.", sentence: "The caustic analyst note opened: 'We note the company has now missed its own guidance twelve quarters in succession. We assume this is deliberate.'", comment: "Burns through the spin." },
+    { word: "Acerbic", phonetic: "uh-sur-bik", definition: "Sharp and forthright; cutting and bitter in tone.", sentence: "The acerbic review of the annual meeting noted that management had answered every question with a variant of 'we strongly disagree with your characterization of reality'.", comment: "Sharp tongue, sharper pen." },
+    { word: "Scalding", phonetic: "skawld-ing", definition: "Harshly critical.", sentence: "The scalding regulatory report found the compliance department was 'a decorative function with no binding authority over anyone who mattered'.", comment: "Criticism that actually burns." },
+    { word: "Biting", phonetic: "by-ting", definition: "Sharply perceptive or critical.", sentence: "The biting post-mortem of the failed deal ran to eighty pages and concluded that the error was not the price paid but the people who approved it.", comment: "Critique that draws blood." },
+
+    { word: "Sanguinary", phonetic: "sang-gwuh-ner-ee", definition: "Involving or causing much bloodshed; eager for bloodshed.", sentence: "The sanguinary proxy battle cost both sides over twenty million dollars in legal fees and left the board decimated.", comment: "Corporate warfare taken literally." },
+    { word: "Internecine", phonetic: "in-tur-nee-syn", definition: "Destructive to both sides in a conflict.", sentence: "The internecine rivalry between the two co-founders paralyzed decision-making until one finally bought the other out at an extraordinary premium.", comment: "War where both sides lose." },
+    { word: "Bellicose", phonetic: "bel-ih-kohs", definition: "Demonstrating aggression and willingness to fight.", sentence: "The bellicose tone of his letter to the board — threatening litigation, press releases, and 'full shareholder mobilization' — worked exactly as intended.", comment: "Aggressive before the first handshake." },
+    { word: "Pugnacious", phonetic: "pug-nay-shuhs", definition: "Eager or quick to argue, quarrel, or fight.", sentence: "The pugnacious chairman had been involved in seventeen legal disputes in the past decade and considered every one of them a victory.", comment: "Litigation as a love language." },
+    { word: "Combative", phonetic: "kom-bat-iv", definition: "Ready or eager to fight or argue.", sentence: "The combative CFO answered every press question with a counter-question until the journalist ended the call in silence.", comment: "Answering questions with questions, professionally." },
+    { word: "Adversarial", phonetic: "ad-vur-sair-ee-ul", definition: "Involving or characterized by conflict or opposition.", sentence: "The adversarial dynamic between management and the unions had persisted for so long it had become the company's default mode of operation.", comment: "Opposition as corporate culture." },
+    { word: "Inimical", phonetic: "ih-nim-ih-kul", definition: "Tending to obstruct or harm; unfriendly; hostile.", sentence: "The new regulations were inimical to the entire business model and would require a complete overhaul of their distribution strategy.", comment: "Hostile in a structural way." },
+    { word: "Pernicious", phonetic: "pur-nish-uhs", definition: "Having a harmful effect, especially in a gradual or subtle way.", sentence: "The pernicious incentive structure rewarded short-term deal volume while penalizing anyone who raised concerns about long-term quality.", comment: "Slow poison in the system." },
+    { word: "Deleterious", phonetic: "del-ih-teer-ee-uhs", definition: "Causing harm or damage.", sentence: "The deleterious effects of the accounting policy became apparent only three years later when the restatement wiped out all reported profits.", comment: "Damaging in a way that takes time to reveal itself." },
+    { word: "Invidious", phonetic: "in-vid-ee-uhs", definition: "Likely to arouse resentment or anger in others; unfairly discriminatory.", sentence: "The pay differential between the two equivalent positions was invidious and had been a source of quiet resentment for years.", comment: "Unjust in a way that festers." },
+    { word: "Inimitable", phonetic: "ih-nim-ih-tuh-buhl", definition: "So good or unusual as to be impossible to copy.", sentence: "The founder's inimitable talent for persuasion turned a mediocre product into a three-billion-dollar company through sheer narrative force.", comment: "Impossible to copy, dangerous to compete with." },
+    { word: "Ineffable", phonetic: "in-ef-uh-buhl", definition: "Too great or extreme to be expressed or described in words.", sentence: "The investor's joy at finding a company trading at three times cash was almost ineffable — he bought every share available and said nothing publicly.", comment: "Beyond vocabulary. Buy." },
+    { word: "Ineffaceable", phonetic: "in-ih-fay-suh-buhl", definition: "Unable to be erased or forgotten.", sentence: "The fraud left an ineffaceable stain on the firm's reputation; even a decade later, institutional clients cited it as a reason for avoiding them.", comment: "Some reputational damage never washes off." },
+    { word: "Indelible", phonetic: "in-del-ih-buhl", definition: "Making marks that cannot be removed; not able to be forgotten.", sentence: "The disastrous earnings call left an indelible impression — investors remembered his composure as he announced a ninety percent profit warning.", comment: "Permanently etched into memory." },
+    { word: "Impunity", phonetic: "im-pyoo-nih-tee", definition: "Exemption from punishment or freedom from the injurious consequences of an action.", sentence: "The traders operated with apparent impunity for years — every investigation led to a fine, no individual was ever charged.", comment: "Getting away with it, repeatedly." },
+    { word: "Inveterate", phonetic: "in-vet-ur-it", definition: "Having a particular habit, activity, or interest that is long-established and unlikely to change.", sentence: "An inveterate deal junkie, he had to be physically removed from the negotiations when it became clear his enthusiasm was raising the price.", comment: "Addiction to the deal, not the outcome." },
+    { word: "Habitual", phonetic: "huh-bich-oo-uhl", definition: "Done or doing constantly as a habit.", sentence: "The habitual acquirer had completed forty-seven deals in ten years, each announced with enthusiasm and forgotten within eighteen months.", comment: "Deal-making as compulsion." },
+    { word: "Incessant", phonetic: "in-ses-uhnt", definition: "Continuing without pause or interruption.", sentence: "The incessant emails from the founder — sometimes thirty before 8am — were treated as a performance metric by his executive team.", comment: "Activity mistaken for productivity." },
+    { word: "Relentless", phonetic: "rih-lent-lis", definition: "Unceasingly intense; not letting up or weakening.", sentence: "The relentless cost-cutting continued through growth cycles, recession, and pandemic alike — it was the only strategy the company knew.", comment: "Persistence that survives context." },
+    { word: "Tenacious", phonetic: "tuh-nay-shuhs", definition: "Tending to keep a firm hold; persistent.", sentence: "The tenacious analyst had been short the stock for four years, reissuing her report quarterly until the fraud was finally confirmed.", comment: "Right eventually; patience required." },
+    { word: "Dogged", phonetic: "dog-id", definition: "Having or showing tenacity and grim persistence.", sentence: "The dogged regulator finally cracked the case after eighteen months of subpoenas, depositions, and six attempts to suppress evidence.", comment: "Won't let go, won't give up." },
+    { word: "Steadfast", phonetic: "sted-fast", definition: "Resolutely or dutifully firm and unwavering.", sentence: "She remained steadfast in her valuation even as every other analyst capitulated to management's revised guidance.", comment: "Conviction when everyone else flinches." },
+    { word: "Resolute", phonetic: "rez-uh-loot", definition: "Admirably purposeful, determined, and unwavering.", sentence: "The resolute buyer refused to raise his offer by a single penny and waited sixty days for the seller to blink — and blink they did.", comment: "Knowing your number and holding it." },
+    { word: "Obdurate", phonetic: "ob-dyoo-rit", definition: "Stubbornly refusing to change one's opinion or course of action.", sentence: "The obdurate founder declined every acquisition offer for fifteen years while the company's market share steadily melted away.", comment: "Stubbornness with a billion-dollar price tag." },
+    { word: "Implacable", phonetic: "im-plak-uh-buhl", definition: "Unable to be appeased or pacified; relentless.", sentence: "The implacable short seller filed a new research report every quarter regardless of management's increasingly personal responses.", comment: "Cannot be bought off, cannot be intimidated." },
+    { word: "Inexorable", phonetic: "in-eks-ur-uh-buhl", definition: "Impossible to stop or prevent.", sentence: "The inexorable rise of online retail made the company's vast portfolio of physical stores a liability it could not exit fast enough.", comment: "The trend that doesn't ask for your opinion." },
+    { word: "Precipitous", phonetic: "prih-sip-ih-tuhs", definition: "Dangerously high or steep; hasty and reckless.", sentence: "The precipitous twenty-five percent margin decline in a single quarter triggered immediate doubt about every number management had ever reported.", comment: "A cliff that appeared without warning." },
+    { word: "Vertiginous", phonetic: "vur-tij-uh-nuhs", definition: "Causing vertigo; extremely high or steep.", sentence: "The vertiginous rise in the share price—three hundred percent in five months—made even bull analysts nervous about what was pricing in.", comment: "Heights that make you dizzy before they drop you." },
+    { word: "Dizzying", phonetic: "diz-ee-ing", definition: "Making one feel confused or overwhelmed; rapid to the point of disorientation.", sentence: "The dizzying series of rebrands, pivots, and leadership changes left investors unsure what company they actually owned.", comment: "Confusion at corporate velocity." },
+    { word: "Stupendous", phonetic: "stoo-pen-duhs", definition: "Extremely impressive.", sentence: "The stupendous severance package of forty million dollars paid to the departing CEO was approved unanimously by a board that included his former college roommates.", comment: "Impressive in the worst possible way." },
+    { word: "Prodigious", phonetic: "pruh-dij-uhs", definition: "Remarkably great in extent, size, or degree.", sentence: "His prodigious appetite for risk made him the most celebrated trader on the floor—until the same quality made him the most notorious.", comment: "Scale that cuts both ways." },
+    { word: "Gargantuan", phonetic: "gar-gan-choo-uhn", definition: "Enormous.", sentence: "The gargantuan write-off — seven billion dollars in a single quarter — finally confirmed what the footnotes had been hinting at for years.", comment: "Big enough that denial becomes impossible." },
+    { word: "Elephantine", phonetic: "el-uh-fan-tyn", definition: "Of very large size or clumsy.", sentence: "The elephantine bureaucracy required seventeen sign-offs to approve a new vendor, by which time every market opportunity had passed.", comment: "Big enough to crush itself." },
+    { word: "Laborious", phonetic: "luh-bor-ee-uhs", definition: "Requiring considerable effort and time; not fluent or easy.", sentence: "The laborious due diligence process consumed eight months and three hundred thousand dollars before the target simply sold to someone else.", comment: "Thorough enough to miss the window." },
+    { word: "Onerous", phonetic: "oh-nur-uhs", definition: "Involving heavy obligations; burdensome.", sentence: "The onerous covenants in the debt agreement restricted the company from paying dividends, making acquisitions, or changing its CEO without lender approval.", comment: "Fine print that runs the company." },
+    { word: "Cumbersome", phonetic: "kum-bur-suhm", definition: "Large or heavy and therefore difficult to carry or use; slow or complicated.", sentence: "The cumbersome approval process was technically designed to prevent fraud but in practice prevented the company from doing anything at all.", comment: "Process so heavy it stops progress." },
+    { word: "Unwieldy", phonetic: "un-weel-dee", definition: "Difficult to carry or manage because of size or complexity.", sentence: "The unwieldy organizational chart — twelve layers deep with seventy-three direct reports somewhere in the middle — explained perfectly why nothing got done.", comment: "Org chart as corporate punchline." },
+    { word: "Crepuscular", phonetic: "kruh-pus-kyuh-lur", definition: "Of or resembling twilight; dim; relating to or occurring in the twilight.", sentence: "The firm existed in a crepuscular zone between respectability and regulation, never quite in the sunlight but never quite in the dark.", comment: "Twilight as a business address." },
+    { word: "Liminal", phonetic: "lim-uh-nuhl", definition: "Occupying a position at, or on both sides of, a boundary or threshold.", sentence: "The company found itself in a liminal space — too large for startup culture but too small for enterprise sales cycles.", comment: "The uncomfortable in-between." },
+    { word: "Equivocal", phonetic: "ih-kwiv-uh-kul", definition: "Open to more than one interpretation; ambiguous.", sentence: "The equivocal guidance — 'we expect performance to be broadly in line with the range of expectations' — was technically meaningless and strategically impeccable.", comment: "Saying nothing while sounding informative." },
+    { word: "Nebulous", phonetic: "neb-yuh-luhs", definition: "In the form of a cloud; vague, unclear, or ill-defined.", sentence: "The strategy remained nebulous through five investor days — all aspiration, no mechanism, no accountability.", comment: "Vision without detail." },
+    { word: "Tenuous", phonetic: "ten-yoo-uhs", definition: "Very weak or slight.", sentence: "The connection between the subsidiary's collapse and the parent's accounting was tenuous but sufficient to destroy four billion in market value overnight.", comment: "Thin enough to snap." },
+    { word: "Perfunctory", phonetic: "pur-fungk-tuh-ree", definition: "Carried out with minimal effort or care; routine.", sentence: "The risk committee's perfunctory review of the mortgage portfolio lasted forty minutes — the resulting losses took four years to resolve.", comment: "The checkbox without the thought." },
+    { word: "Cursory", phonetic: "kur-suh-ree", definition: "Hasty and therefore not thorough or detailed.", sentence: "A cursory reading of the prospectus revealed what six analysts had missed: the revenue recognition policy changed on page forty-seven.", comment: "Quick enough to miss everything." },
+    { word: "Superficial", phonetic: "soo-pur-fish-ul", definition: "Existing or occurring at or on the surface; lacking depth.", sentence: "The due diligence was superficial — they spoke to two references, toured one office, and wired a hundred million dollars.", comment: "Depth-free investigation." },
+    { word: "Desultory", phonetic: "des-ul-tor-ee", definition: "Lacking a plan, purpose, or enthusiasm; unmethodical.", sentence: "The desultory product roadmap jumped from AI features to blockchain to metaverse without shipping anything working in any category.", comment: "Enthusiasm without direction." },
+    { word: "Haphazard", phonetic: "hap-haz-urd", definition: "Lacking any obvious principle of organization; random.", sentence: "The haphazard acquisition strategy left the company owning twenty-two businesses in eleven industries with no operational connection between any of them.", comment: "Portfolio built blindfolded." },
+    { word: "Capricious", phonetic: "kuh-prish-uhs", definition: "Given to sudden and unaccountable changes; unpredictable.", sentence: "The capricious nature of the founder's decisions kept the management team in a state of permanent, exhausting vigilance.", comment: "Unpredictability as leadership style." },
+    { word: "Erratic", phonetic: "ih-rat-ik", definition: "Not even or regular in pattern or movement; unpredictable.", sentence: "The erratic earnings record — up forty, down sixty, up thirty — reflected an equally erratic capital allocation strategy.", comment: "Volatility as a feature, not a bug." },
+    { word: "Fitful", phonetic: "fit-fuhl", definition: "Active or occurring spasmodically or intermittently; not regular or steady.", sentence: "Progress on the restructuring plan was fitful at best — a burst of activity every six months followed by long periods of nothing.", comment: "Inconsistent and exhausting." },
+    { word: "Intermittent", phonetic: "in-ter-mit-uhnt", definition: "Occurring at irregular intervals; not continuous or steady.", sentence: "The intermittent cash flow problems were dismissed as 'seasonal' for five years until they became permanent.", comment: "Trouble on a schedule nobody admits to." },
+    { word: "Sporadic", phonetic: "spuh-rad-ik", definition: "Occurring at irregular intervals or only in a few places.", sentence: "The sporadic revenue — huge quarters followed by silence — made forecasting the business essentially impossible for anyone outside management.", comment: "Feast and famine, unpredictably." },
+    { word: "Idiosyncratic", phonetic: "id-ee-oh-sin-krat-ik", definition: "Peculiar or individual; relating to the particular characteristics of a person.", sentence: "The fund's idiosyncratic investment thesis — concentrated bets in obscure Japanese micro-caps — produced extraordinary returns for seventeen years and no one could replicate it.", comment: "Uniqueness as edge." },
+    { word: "Eclectic", phonetic: "ih-klek-tik", definition: "Deriving ideas from a broad and diverse range of sources.", sentence: "The portfolio was eclectic to the point of incoherence — global equities, vintage wines, film rights, and timberland, all held in the same fund.", comment: "Broad-minded to a fault." },
+    { word: "Heterodox", phonetic: "het-er-uh-doks", definition: "Not conforming with accepted or orthodox standards or beliefs.", sentence: "His heterodox views on monetary policy made him unemployable at any conventional institution — and produced a twenty-year record that embarrassed all of them.", comment: "Wrong according to consensus; right according to returns." },
+    { word: "Unorthodox", phonetic: "un-or-thuh-doks", definition: "Contrary to what is usual, traditional, or accepted.", sentence: "His unorthodox interview process — three days of psychological tests, a mock negotiation, and a cooking challenge — filtered out everyone conventional.", comment: "Filtering for brilliant weirdness." },
+    { word: "Unconventional", phonetic: "un-kun-ven-shun-ul", definition: "Not based on or conforming to what is generally done or believed.", sentence: "The unconventional capital structure — royalty streams instead of equity — attracted investors who couldn't participate in traditional venture rounds.", comment: "Creative finance for creative businesses." },
+    { word: "Maverick", phonetic: "mav-er-ik", definition: "An independent-minded person who does not follow the crowd.", sentence: "The maverick regional director had ignored headquarters' strategy for four years — and outperformed every other region in the process.", comment: "The person who breaks the rules and wins." },
+    { word: "Iconoclast", phonetic: "iy-kon-uh-klast", definition: "A person who attacks cherished beliefs or institutions.", sentence: "The iconoclast investor published a detailed report arguing that every major ESG fund was engaged in systematic greenwashing — and named forty-two of them.", comment: "Shattering what others treated as sacred." },
+    { word: "Provocateur", phonetic: "pruh-vok-uh-tur", definition: "A person who deliberately provokes thought or controversy.", sentence: "The analyst played provocateur at the conference, questioning every assumption about valuations while the founders of those companies sat in the front row.", comment: "Controversy as intellectual method." },
+    { word: "Contrarian", phonetic: "kun-trair-ee-uhn", definition: "A person who opposes or rejects popular opinion.", sentence: "The contrarian bought aggressively into every panic and quietly reduced exposure at every peak — a simple strategy that made him the fund's best performer for two decades.", comment: "Buying the fear and selling the excitement." },
+    { word: "Heretic", phonetic: "her-uh-tik", definition: "A person holding an opinion at odds with what is generally accepted.", sentence: "She was called a heretic for arguing in 2019 that zero interest rates would eventually destroy the very thing they were meant to protect.", comment: "Right eventually is still a form of right." },
+    { word: "Nonconformist", phonetic: "non-kun-for-mist", definition: "A person who does not conform to prevailing ideas or established practice.", sentence: "The nonconformist portfolio manager refused to own any company with a slide deck that used the word 'ecosystem' — and outperformed the index by four hundred basis points.", comment: "Principled eccentricity." },
+    { word: "Dissident", phonetic: "dis-uh-duhnt", definition: "A person who opposes official policy or doctrine.", sentence: "The dissident board member voted against every major decision for three years before finally publishing a detailed account of why she had been ignored.", comment: "The lone vote that's eventually proven right." },
+    { word: "Renegade", phonetic: "ren-uh-gayd", definition: "A person who deserts and betrays an organization, country, or set of principles.", sentence: "The renegade analyst left the bank mid-deal to publish the bearish note management had asked him to suppress.", comment: "Loyalty to truth over employer." },
+    { word: "Apostate", phonetic: "ap-uh-stayt", definition: "A person who renounces a former belief or principle.", sentence: "After twenty years advocating active management, the converted apostate published a book titled 'I Was Wrong: The Case for Indexing Everything'.", comment: "Faith abandoned with equal conviction." },
+    { word: "Abstemious", phonetic: "ab-stee-mee-uhs", definition: "Not self-indulgent; moderate in eating and drinking.", sentence: "The famously abstemious founder ate the same desk lunch every day for fifteen years while building a company worth fifty billion dollars.", comment: "Frugality as philosophy." },
+    { word: "Ascetic", phonetic: "uh-set-ik", definition: "Characterized by severe self-discipline and abstention from indulgence.", sentence: "The ascetic hedge fund manager lived in the same apartment he rented in 1987, drove a twelve-year-old car, and managed four billion dollars with the same mindset.", comment: "Comfort sacrificed for clarity." },
+    { word: "Spartan", phonetic: "spar-tuhn", definition: "Showing indifference to comfort; austere.", sentence: "The Spartan office — four bare walls, one table, no phone — was a deliberate choice; the manager wanted no distractions from thinking.", comment: "Environment as discipline." },
+    { word: "Teetotaler", phonetic: "tee-toht-ul-ur", definition: "A person who abstains completely from alcohol.", sentence: "The teetotaler CFO was legendary for being the only sober person at every client dinner — and the only one who remembered exactly what had been promised.", comment: "Clarity as competitive intelligence." },
+    { word: "Paragon", phonetic: "par-uh-gon", definition: "A person or thing regarded as a perfect example of a particular quality.", sentence: "She was described as a paragon of fiduciary virtue — never once putting her own interests above those of the clients she advised.", comment: "The standard everyone else is compared against." },
+    { word: "Paradigm", phonetic: "par-uh-dym", definition: "A typical example or pattern of something; a model.", sentence: "The company became a paradigm of what happened when growth trumped governance — a decade of lessons teachers of business will use for a generation.", comment: "The example that teaches by failing." },
+    { word: "Apotheosis", phonetic: "uh-poth-ee-oh-sis", definition: "The highest point in the development of something; the peak.", sentence: "The IPO valuation was the apotheosis of the decade's speculative fever — a company with no revenue priced at forty times projected future revenue.", comment: "Peak hype wearing a number." },
+    { word: "Zenith", phonetic: "zee-nith", definition: "The time at which something is most powerful or successful.", sentence: "The firm reached its zenith in 2007 — by 2009 it had ceased to exist, a monument to leverage used without imagination of downside.", comment: "Highest point, closest to falling." },
+    { word: "Nadir", phonetic: "nay-dir", definition: "The lowest point in the fortunes of a person or organization.", sentence: "The nadir came when the share price fell below the cash-per-share value — the market was essentially being paid to take the operating business.", comment: "So low the math breaks." },
+    { word: "Pyrrhic", phonetic: "pir-ik", definition: "Won at too great a cost to have been worthwhile for the victor.", sentence: "The litigation victory was pyrrhic — they won the five million dollars and spent twelve million winning it.", comment: "Victory that tastes like defeat." },
+    { word: "Bittersweet", phonetic: "bit-ur-sweet", definition: "Arousing pleasure tinged with sadness or pain.", sentence: "The bittersweet IPO enriched the founders while simultaneously making the company unrecognizable to everyone who had built it.", comment: "Success with a complicated aftertaste." },
+    { word: "Poignant", phonetic: "poy-nyuhnt", definition: "Evoking a keen sense of sadness or regret.", sentence: "The most poignant detail of the bankruptcy was that the company's final press release still described its 'exciting path ahead'.", comment: "Sadness that arrives late." },
+    { word: "Elegiac", phonetic: "el-uh-jy-ak", definition: "Having a mournful quality; relating to mourning or loss.", sentence: "The analyst's final note on the closing of the trading desk had an elegiac quality that felt entirely out of place in a regulatory memo.", comment: "Mourning for what the industry used to be." },
+    { word: "Lachrymose", phonetic: "lak-ruh-mohs", definition: "Tending to burst into tears; pathetically mournful.", sentence: "The lachrymose press release — filled with talk of 'dreams' and 'community' — did nothing to address where the twenty million dollars in customer deposits had gone.", comment: "Tears as distraction." },
+
+    { word: "Maudlin", phonetic: "mawd-lin", definition: "Self-pityingly or tearfully sentimental, often as a result of alcohol.", sentence: "The venture capitalist turned maudlin at the farewell party, insisting — despite all evidence — that the company had been 'ahead of its time'.", comment: "Nostalgia for a failure." },
+    { word: "Bathetic", phonetic: "buh-thet-ik", definition: "Producing an effect of anticlimax; disappointingly unimpressive.", sentence: "The long-awaited product launch was bathetic — thirty minutes of preamble for a software update that fixed the bug that had been reported two years earlier.", comment: "Maximum build-up, minimum payoff." },
+    { word: "Meretricious", phonetic: "mer-uh-trish-uhs", definition: "Apparently attractive but having in reality no value or integrity.", sentence: "The pitch was meretricious — glossy, confident, and stuffed with testimonials from customers who later could not be contacted.", comment: "Beautiful exterior, empty inside." },
+    { word: "Specious", phonetic: "spee-shuhs", definition: "Superficially plausible but actually wrong.", sentence: "The specious logic — 'if we have more users, revenue will eventually follow' — had already destroyed three previous companies in the space.", comment: "Convincing until you think it through." },
+    { word: "Plausible", phonetic: "plawz-uh-buhl", definition: "Seeming reasonable or probable; superficially convincing.", sentence: "The explanation was plausible enough to satisfy a hasty reading but fell apart under thirty seconds of scrutiny.", comment: "Convincing on first contact." },
+    { word: "Fallacious", phonetic: "fuh-lay-shuhs", definition: "Based on a mistaken belief; logically unsound.", sentence: "The fallacious assumption that past growth rates would continue indefinitely was the foundation of an acquisition that destroyed two billion in shareholder value.", comment: "Wrong in a way that looks right." },
+    { word: "Sophistry", phonetic: "sof-is-tree", definition: "The use of clever but false arguments, especially to deceive.", sentence: "The legal brief was a masterpiece of sophistry — technically accurate in every individual claim and completely misleading as a whole.", comment: "Logic weaponized against truth." },
+    { word: "Casuistry", phonetic: "kazh-oo-is-tree", definition: "The use of clever but unsound reasoning in relation to ethical questions.", sentence: "The ethics committee's casuistry in approving the bonus structure was impressive — by the time they finished, paying themselves more seemed like a fiduciary duty.", comment: "Ethical reasoning that reaches the convenient conclusion." },
+    { word: "Chicanery", phonetic: "shih-kay-nuh-ree", definition: "The use of deception or subterfuge to achieve one's purpose.", sentence: "The chicanery in the financial statements was so elaborate it required a forensic accounting firm six months to untangle.", comment: "Trickery with a spreadsheet." },
+    { word: "Dissimulation", phonetic: "dih-sim-yuh-lay-shun", definition: "Concealment of one's thoughts, feelings, or character; pretense.", sentence: "The CEO's dissimulation during the investigation — claiming ignorance of decisions he had personally initiated — was documented in over two hundred emails.", comment: "Professional-grade pretending." },
+    { word: "Turpitude", phonetic: "tur-pih-tyood", definition: "Wickedness; depravity.", sentence: "The board cited moral turpitude in its termination notice — the CEO had approved payments to his own shell company for seven years.", comment: "Wrongdoing elevated to a legal term." },
+    { word: "Depravity", phonetic: "duh-prav-ih-tee", definition: "Moral corruption; wickedness.", sentence: "The depth of depravity revealed by the investigation shocked even regulators who considered themselves beyond surprise.", comment: "Corruption that runs all the way down." },
+    { word: "Degeneracy", phonetic: "dih-jen-ur-uh-see", definition: "The state of having low moral standards and being immoral.", sentence: "The trading desk's degeneracy was well-documented in the group chat — racially offensive, misogynistic, and apparently conducted on corporate devices.", comment: "Rot at the culture level." },
+    { word: "Wanton", phonetic: "won-tun", definition: "Deliberate and unprovoked; (of a destructive action) done without moral qualms.", sentence: "The wanton destruction of competitive data during the merger review was a crime, not a negotiating tactic.", comment: "Harm without hesitation." },
+    { word: "Arbitrary", phonetic: "ar-buh-trer-ee", definition: "Based on random choice or personal whim rather than any reason or system.", sentence: "The pricing model was entirely arbitrary — the same service billed at three different rates based on how much the salesperson liked the client.", comment: "Random presented as considered." },
+    { word: "Capricious", phonetic: "kuh-prish-uhs", definition: "Subject to whims; unpredictable.", sentence: "The capricious award of bonuses — based entirely on the mood of the partner in charge — was the leading cause of partner resignations.", comment: "Unpredictable systems create predictable exits." },
+    { word: "Dilatory", phonetic: "dil-uh-tor-ee", definition: "Slow to act; intended to cause delay.", sentence: "The dilatory response to the due diligence questionnaire — six weeks for a one-page document — told the acquirer everything it needed to know.", comment: "Delay as a message." },
+    { word: "Lethargic", phonetic: "luh-thar-jik", definition: "Affected by lethargy; lacking energy or enthusiasm.", sentence: "The lethargic response to a market disruption that had been predicted for three years exposed just how deeply comfortable the incumbent had become.", comment: "Comfortable to the point of fatal." },
+    { word: "Indolent", phonetic: "in-duh-luhnt", definition: "Avoiding activity; lazy.", sentence: "The indolent management team had not visited a customer site in four years, which explained a great deal about why customers were leaving.", comment: "Lazy in a competitive market is terminal." },
+    { word: "Slothful", phonetic: "slawth-fuhl", definition: "Reluctant to work or make an effort.", sentence: "A slothful approach to regulatory compliance caught up with the company when the fine totalled more than the savings from non-compliance.", comment: "Cheaper to do it right." },
+    { word: "Feckless", phonetic: "fek-lis", definition: "Lacking initiative or strength of character; irresponsible.", sentence: "The feckless stewardship of the legacy brand — no investment for a decade, no clarity on direction — reduced a market leader to an afterthought.", comment: "Passive when action was needed." },
+    { word: "Profligate", phonetic: "prof-lih-git", definition: "Recklessly extravagant or wasteful.", sentence: "The profligate use of share-based compensation had diluted existing shareholders by forty percent over five years while management insisted it was performance-aligned.", comment: "Generosity with other people's ownership." },
+    { word: "Spendthrift", phonetic: "spend-thrift", definition: "A person who spends money in an extravagant, irresponsible way.", sentence: "The spendthrift subsidiary was burning sixty million a quarter on marketing that produced no measurable return before the parent finally intervened.", comment: "Budget without accountability." },
+    { word: "Prodigal", phonetic: "prod-ih-guhl", definition: "Spending money or resources freely and recklessly; wastefully extravagant.", sentence: "The prodigal distribution of stock options to every new hire regardless of seniority delighted recruiters and horrified the existing shareholders.", comment: "Generosity that comes at someone else's expense." },
+    { word: "Dissipate", phonetic: "dis-uh-payt", definition: "Waste or fritter away; squander.", sentence: "Three years of compounding returns were dissipated in a single quarter of reckless leveraged bets that the risk committee had explicitly banned.", comment: "Years of work undone in weeks." },
+    { word: "Squander", phonetic: "skwon-dur", definition: "Waste in a reckless or foolish manner.", sentence: "They squandered the best product lead in the industry by spending two years debating logo colours instead of shipping features.", comment: "Advantage thrown away with both hands." },
+    { word: "Fritter", phonetic: "frit-ur", definition: "Waste time, money, or energy on trifling matters.", sentence: "The team frittered away the Series A on office design and company retreats, arriving at their first product development milestone with eight months of runway left.", comment: "Burning money on everything except the product." },
+    { word: "Lavish", phonetic: "lav-ish", definition: "Sumptuously rich, elaborate, or luxurious.", sentence: "The lavish corporate retreat — chartered yachts in Croatia for all three hundred employees — was announced the same week the company cut its analyst hiring program.", comment: "Priorities made visible." },
+    { word: "Extravagant", phonetic: "eks-trav-uh-guhnt", definition: "Lacking restraint in spending money or using resources.", sentence: "The extravagant headquarters — floor-to-ceiling marble, a rooftop cinema, and an indoor waterfall — was quietly sold to cover payroll eighteen months later.", comment: "Buildings as hubris made concrete." },
+    { word: "Opulent", phonetic: "op-yuh-luhnt", definition: "Ostentatiously rich and luxurious.", sentence: "The opulent birthday party for the CEO — twenty million dollars of shareholder capital spent on fireworks, private concerts, and a custom Montecristo cake — launched a shareholder lawsuit.", comment: "Excess that generates its own evidence." },
+    { word: "Sumptuous", phonetic: "sump-choo-uhs", definition: "Splendid and expensive-looking.", sentence: "The sumptuous annual dinner, catered by three Michelin-starred chefs, was described in the expense report as a 'strategic planning offsite'.", comment: "Fine dining with a compliance problem." },
+    { word: "Grandiose", phonetic: "gran-dee-ohs", definition: "Impressive and intended to impress; excessively grand or ambitious.", sentence: "The grandiose campus plan — a hundred acres of designer architecture — was presented to investors the same quarter the core product missed targets by thirty percent.", comment: "Ambition as misdirection." },
+    { word: "Pompous", phonetic: "pom-puhs", definition: "Affectedly and irritatingly grand, solemn, or self-important.", sentence: "The pompous memo announcing the new organizational structure used the phrase 'center of excellence' fourteen times and explained the purpose of nothing.", comment: "Self-importance in corporate prose." },
+    { word: "Pretentious", phonetic: "prih-ten-shuhs", definition: "Attempting to impress by affecting greater importance or merit than is actually possessed.", sentence: "The pretentious office design — 'curated analog inspiration spaces' instead of meeting rooms — was still being mocked by ex-employees five years after the company folded.", comment: "Style covering for lack of substance." },
+    { word: "Ostentatious", phonetic: "os-ten-tay-shuhs", definition: "Characterized by vulgar or pretentious display; designed to impress or attract notice.", sentence: "The ostentatious fleet of company Ferraris was discovered the week after the company announced it was reducing employees' pension contributions due to cost pressures.", comment: "Statement made without words, badly." },
+    { word: "Florid", phonetic: "flor-id", definition: "Excessively intricate or elaborate; elaborately or excessively ornamented.", sentence: "The florid language of the annual report — full of 'transformative journeys' and 'redefining humanity' — stood in stark contrast to the actual results.", comment: "Prose decorated to distract." },
+    { word: "Verbose", phonetic: "vur-bohs", definition: "Using or expressed in more words than are needed.", sentence: "The verbose legal agreement ran to three hundred and forty pages and required two lawyers to confirm it said nothing unusual on any of them.", comment: "Length as obscurity." },
+    { word: "Prolix", phonetic: "proh-liks", definition: "Using too many words; long and wordy.", sentence: "The prolix analyst report buried the actual recommendation — sell, immediately — on page forty-seven of a document no client ever read past page three.", comment: "Hiding the point in the length." },
+    { word: "Diffuse", phonetic: "dih-fyoos", definition: "Spread out over a large area; not concentrated; lacking focus.", sentence: "The diffuse strategy document attempted to solve every problem simultaneously and consequently solved none of them.", comment: "Covering everything means committing to nothing." },
+    { word: "Rambling", phonetic: "ram-bling", definition: "Lengthy and confused or inconsequential.", sentence: "The rambling earnings call — ninety minutes, seven tangential anecdotes, zero answers on margin guidance — set a new standard for investor frustration.", comment: "Volume without direction." },
+    { word: "Circuitous", phonetic: "sur-kyoo-ih-tuhs", definition: "Longer than the most direct way; indirect.", sentence: "He took a circuitous route through six subsidiaries to explain a number that appeared on page one of the balance sheet and was simply wrong.", comment: "Complicated path to a simple deception." },
+    { word: "Byzantine", phonetic: "biz-un-teen", definition: "Excessively complicated and labyrinthine.", sentence: "The approval process was Byzantine beyond satire — a two-dollar stationery purchase required seven sign-offs across three continents.", comment: "Complexity weaponized against efficiency." },
+    { word: "Convoluted", phonetic: "kon-vuh-loo-tid", definition: "Extremely complex and difficult to follow.", sentence: "The convoluted ownership structure was not an accident — it was specifically designed to make the true beneficiary impossible to identify.", comment: "Complexity as camouflage." },
+    { word: "Abstruse", phonetic: "ab-stroos", definition: "Difficult to understand; obscure.", sentence: "The abstruse derivatives strategy was impossible to explain in plain language — which some regarded as a warning sign and others as evidence of genius.", comment: "Too clever to explain. Possibly too clever to be safe." },
+    { word: "Recondite", phonetic: "rek-un-dyt", definition: "Not known by many people; abstruse.", sentence: "His recondite knowledge of obscure regulatory footnotes had saved the firm from three catastrophic oversights that more prominent rules had completely missed.", comment: "Knowledge valuable precisely because nobody else has it." },
+    { word: "Arcane", phonetic: "ar-kayn", definition: "Known or understood by very few; mysterious or secret.", sentence: "The arcane tax structure was entirely legal and entirely inexplicable to anyone without a team of specialists and zero ethical objections.", comment: "Legal, barely, and probably not forever." },
+    { word: "Enigmatic", phonetic: "en-ig-mat-ik", definition: "Difficult to interpret or understand; mysterious.", sentence: "The enigmatic founder gave three interviews in fifteen years, each more cryptic than the last, yet investors kept filling his fundraising rounds regardless.", comment: "Mystery as a brand asset." },
+    { word: "Inscrutable", phonetic: "in-skroo-tuh-buhl", definition: "Impossible to understand or interpret.", sentence: "The inscrutable merger rationale — described only as 'strategic optionality enhancement' — satisfied no analyst and apparently the board not much more.", comment: "If you can't explain it, suspect it." },
+    { word: "Cryptic", phonetic: "krip-tik", definition: "Having a meaning that is mysterious or obscure.", sentence: "The cryptic footnote on page ninety-three of the prospectus — 'performance subject to definitional adjustment' — was the most important sentence in the document.", comment: "Hidden in plain sight for a reason." },
+    { word: "Evasive", phonetic: "ih-vay-siv", definition: "Tending to avoid commitment or self-revelation; not straight-forward.", sentence: "His evasive answers to the most basic financial questions were more informative than any direct response would have been.", comment: "What isn't said is the real data." },
+    { word: "Elusive", phonetic: "ih-loo-siv", definition: "Difficult to find, catch, or achieve.", sentence: "Profitability remained elusive through seven business model pivots, four CEOs, and eleven years of promises that next quarter would be different.", comment: "The goal that keeps moving." },
+    { word: "Chimera", phonetic: "ky-meer-uh", definition: "A thing that is hoped for but is illusory or impossible to achieve.", sentence: "The path to profitability was a chimera — every quarter's projections were simply the previous quarter's failure shifted six months to the right.", comment: "The goal that doesn't actually exist." },
+    { word: "Mirage", phonetic: "mih-razh", definition: "An unrealistic hope or wish that cannot be achieved.", sentence: "The 'breakeven by 2024' forecast was a mirage — visible from afar, disappearing on approach, reappearing exactly twelve months further out.", comment: "Promising something that retreats as you approach it." },
+    { word: "Phantasm", phonetic: "fan-taz-uhm", definition: "A figment of the imagination; an illusion.", sentence: "The revenue projections were a phantasm — assembled from market assumptions no advisor believed and a TAM so large it included the population of Neptune.", comment: "Numbers conjured from wishful thinking." },
+    { word: "Hallucination", phonetic: "huh-loo-suh-nay-shun", definition: "An experience of something not present, caused by a disordered mind or imagination.", sentence: "The five-year plan was a collective hallucination — agreed to by everyone in the room and believed by no one.", comment: "The official forecast nobody trusts." },
+    { word: "Phantasmagoria", phonetic: "fan-taz-muh-gor-ee-uh", definition: "A sequence of real or imaginary images like those seen in a dream.", sentence: "The pitch night was a phantasmagoria of promised disruptions — each founder promising to overthrow an industry they had never worked in.", comment: "Spectacle of ambitions untested by reality." },
+    { word: "Delusion", phonetic: "duh-loo-zhun", definition: "An idiosyncratic belief maintained despite being contradicted by what is generally accepted.", sentence: "It took a full board crisis to shake the founder from his delusion that the product was beloved by customers who had been returning it in record numbers.", comment: "Belief armor-plated against evidence." },
+    { word: "Hubris", phonetic: "hyoo-bris", definition: "Excessive pride or self-confidence leading to downfall.", sentence: "The hubris of naming the product 'Paradigm Shift 1.0' became embarrassing when it was quietly discontinued after two quarters and six sales.", comment: "Pride that writes its own punch line." },
+    { word: "Nemesis", phonetic: "nem-uh-sis", definition: "The inescapable downfall wrought by one's own actions.", sentence: "The CEO's nemesis arrived in the form of a former employee, an NDA violation, and a four-hundred-page whistleblower complaint.", comment: "Fate engineered by your own decisions." },
+    { word: "Hamartia", phonetic: "hah-mar-tee-uh", definition: "A fatal flaw or error leading to the downfall of a tragic hero.", sentence: "His hamartia was a refusal to delegate — he controlled everything so tightly that the day he left the hospital, the company functionally ceased to operate.", comment: "The flaw that the tragedy is built around." },
+    { word: "Ruination", phonetic: "roo-ih-nay-shun", definition: "The action of ruining someone or something, or the state of being ruined.", sentence: "The ruination of the brand took only six months — a corporate scandal, three leadership changes, and a product recall that dominated every news cycle.", comment: "Everything built gone in one season." },
+    { word: "Undoing", phonetic: "un-doo-ing", definition: "A person's ruin or downfall.", sentence: "Overconfidence was his undoing — the same quality that had driven every success led him to pile into the trade that destroyed the portfolio.", comment: "Strength become weakness." },
+    { word: "Degringolade", phonetic: "day-gran-goh-lahd", definition: "A rapid deterioration or downfall.", sentence: "The degringolade of the once-admired institution — from market leader to laughing stock in thirty-six months — became a Harvard Business School case study.", comment: "French word for a very English corporate disaster." },
+    { word: "Calamity", phonetic: "kuh-lam-ih-tee", definition: "An event causing great and often sudden damage or distress, a disaster.", sentence: "The cybersecurity breach was a calamity — one hundred and eighty million customer records exposed and a CEO who heard about it from a journalist.", comment: "The event that defines the before and after." },
+    { word: "Catastrophe", phonetic: "kuh-tas-truh-fee", definition: "An event causing great damage or suffering.", sentence: "The product recall was a catastrophe that cost more than the company had earned in three years, erasing every benchmark the team had been proud of.", comment: "A mess too large to spin." },
+    { word: "Debacle", phonetic: "dih-bak-ul", definition: "A sudden complete disaster; a fiasco.", sentence: "The IPO was a complete debacle — the stock fell forty-five percent on the first day of trading, a record for the exchange.", comment: "Failure public enough to be historical." },
+    { word: "Fiasco", phonetic: "fee-as-koh", definition: "A thing that is a complete failure, especially in a ludicrous or humiliating way.", sentence: "The rebranding fiasco — six months, four million dollars, a new name nobody could pronounce, and a logo that accidentally resembled a competitor's — was reversed within a year.", comment: "Expensive failure with comic undertones." },
+    { word: "Shambles", phonetic: "sham-bulz", definition: "A state of total disorder.", sentence: "The post-merger integration was an utter shambles — two ERP systems, three HR policies, four office locations, and no agreed chain of command.", comment: "Chaos made permanent." },
+    { word: "Bedlam", phonetic: "bed-luhm", definition: "A scene of uproar and confusion.", sentence: "The product outage on Black Friday turned the operations center into bedlam — customers calling, press calling, and the three engineers who actually understood the system all on holiday.", comment: "Maximum chaos, minimum preparation." },
+    { word: "Pandemonium", phonetic: "pan-duh-moh-nee-uhm", definition: "Wild and noisy disorder or confusion; uproar.", sentence: "Pandemonium erupted on the trading floor when the flash crash began — prices moving faster than anyone could read, systems failing, fundamentals irrelevant.", comment: "The market equivalent of a panicking crowd." },
+    { word: "Turmoil", phonetic: "tur-moyl", definition: "A state of great disturbance, confusion, or uncertainty.", sentence: "The boardroom turmoil — three CEOs in eighteen months, two activist campaigns, and a regulatory investigation — made any long-term strategy impossible.", comment: "The context where nothing good gets built." },
+    { word: "Maelstrom", phonetic: "mayl-struhm", definition: "A situation or state of confused movement or upheaval.", sentence: "The acquisition plunged the company into a maelstrom of integration problems, culture clashes, and departing talent that took five years to resolve.", comment: "A whirlpool made of people and decisions." },
+    { word: "Anarchy", phonetic: "an-ur-kee", definition: "A state of disorder due to absence or nonrecognition of authority.", sentence: "Following the simultaneous resignations of the CEO, CFO, and General Counsel, the company descended into a brief but spectacular anarchy.", comment: "When everyone leads, nobody does." },
+
+    { word: "Ennui", phonetic: "on-wee", definition: "A feeling of listlessness and dissatisfaction arising from a lack of occupation or excitement.", sentence: "A deep ennui settled over the strategy team when they realised the 'transformational roadmap' they had spent eighteen months producing was now the third such document to be quietly shelved.", comment: "Boredom dressed up in French." },
+    { word: "Weltschmerz", phonetic: "velt-shmerts", definition: "A feeling of melancholy and world-weariness; sadness at the state of the world.", sentence: "The veteran investor's annual letter was increasingly shot through with Weltschmerz — a deep sense that markets had stopped rewarding anything worth rewarding.", comment: "Disappointment in everything, including yourself." },
+    { word: "Dysphoria", phonetic: "dis-for-ee-uh", definition: "A state of unease or generalized dissatisfaction.", sentence: "A collective dysphoria overtook the office when the merger they had all campaigned against was announced with universal board support.", comment: "Dissatisfaction too pervasive to name a single cause." },
+    { word: "Despondent", phonetic: "dih-spon-duhnt", definition: "In low spirits from loss of hope or courage.", sentence: "The founder was despondent after the third round of investor rejections, unable to understand why no one else could see what he could see.", comment: "The best founders recover from this. Often more than once." },
+    { word: "Demoralized", phonetic: "dih-mor-uh-lyzd", definition: "Having lost confidence, enthusiasm, and hope.", sentence: "The workforce was demoralized — three hiring freezes in two years, broken promotion promises, and a new cost reduction program announced with a catered town hall.", comment: "Champagne and layoffs: the morale contradiction." },
+    { word: "Disheartened", phonetic: "dis-har-tund", definition: "Having lost determination or confidence; dispirited.", sentence: "The team was disheartened when the product they had worked eighteen months to ship was killed two weeks before launch to reduce the quarterly burn rate.", comment: "Execution destroyed by finance." },
+    { word: "Crestfallen", phonetic: "krest-faw-lun", definition: "Sad and disappointed; dejected.", sentence: "The founding team was crestfallen when they realized their twenty-percent equity stake had been diluted to less than two percent by the time the IPO arrived.", comment: "The paper wealth that vanished on reading the cap table." },
+    { word: "Chastened", phonetic: "chay-sund", definition: "Made more humble through a disciplining experience.", sentence: "A chastened management team returned from the three-day all-hands with nine fewer layers of hierarchy and significantly fewer illusions.", comment: "Humility installed by circumstance." },
+    { word: "Magnanimous", phonetic: "mag-nan-ih-muhs", definition: "Generous or forgiving, especially toward a rival or less powerful person.", sentence: "In a magnanimous gesture that surprised everyone, the acquirer retained all two hundred employees and honoured every existing bonus agreement.", comment: "Winning without cruelty." },
+    { word: "Clemency", phonetic: "klem-un-see", definition: "Mildness and mercy, especially in the exercise of authority.", sentence: "The regulator showed unusual clemency, issuing a warning rather than a fine after the firm self-reported the infraction and cooperated fully.", comment: "Mercy extended because it was earned." },
+    { word: "Benevolent", phonetic: "buh-nev-uh-luhnt", definition: "Well meaning and kindly.", sentence: "The benevolent patriarch resisted every predatory acquisition approach, preferring to hand the business intact to the management team that had helped build it.", comment: "Goodwill as a business philosophy." },
+    { word: "Philanthropic", phonetic: "fil-un-throp-ik", definition: "Seeking to promote the welfare of others; generously charitable.", sentence: "The philanthropic endowment was genuine — the family gave away more in the year of their worst trading performance than in any previous year.", comment: "Giving calibrated to values, not results." },
+    { word: "Altruistic", phonetic: "al-troo-is-tik", definition: "Showing a disinterested and selfless concern for the well-being of others.", sentence: "Whether the open-source strategy was genuinely altruistic or a brilliant land-grab for developer loyalty was debated in every business school for a decade.", comment: "Generosity with a strategy attached." },
+    { word: "Selfless", phonetic: "self-lis", definition: "Concerned more with the needs of others than with one's own needs.", sentence: "The selfless board member waived her director fees, donated her shares to an employee fund, and still generated more value for the company than anyone else.", comment: "The rarest animal in corporate governance." },
+    { word: "Stalwart", phonetic: "stawl-wurt", definition: "Loyal, reliable, and hard-working.", sentence: "The stalwart CFO had survived five CEO changes, two restructurings, and three activist campaigns — the single constant in thirty years of corporate upheaval.", comment: "Reliability that outlasts every storm." },
+    { word: "Plucky", phonetic: "pluk-ee", definition: "Having or showing determined courage in the face of difficulties.", sentence: "The plucky startup took on the industry incumbent with one-tenth the budget, a better product, and the kind of determination that only comes from having nothing to lose.", comment: "Audacity when the odds are terrible." },
+    { word: "Dauntless", phonetic: "dawnt-lis", definition: "Showing fearlessness and determination.", sentence: "The dauntless short seller continued publishing reports despite legal threats, injunctions, and a suspiciously flat tyre outside his research office.", comment: "Conviction that legal threats can't silence." },
+    { word: "Intrepid", phonetic: "in-trep-id", definition: "Fearless; adventurous.", sentence: "The intrepid analyst flew into three conflict zones in a single quarter to verify on-the-ground conditions that the satellite data had only hinted at.", comment: "Due diligence taken to its logical extreme." },
+    { word: "Valiant", phonetic: "val-yuhnt", definition: "Showing courage or determination; brave.", sentence: "The valiant attempt to turn the company around — new management, new strategy, new branding, new markets — was ultimately defeated by the old debt.", comment: "All the right moves, wrong capital structure." },
+    { word: "Gallant", phonetic: "gal-uhnt", definition: "Brave, especially in the face of danger or difficulty; nobly chivalrous.", sentence: "He made a gallant attempt to preserve the jobs of the manufacturing workforce, personally negotiating a two-year moratorium on closures before the private equity owners overruled him.", comment: "Honour in a transaction-driven world." },
+    { word: "Fortitude", phonetic: "for-tih-tyood", definition: "Courage in pain or adversity.", sentence: "The fortitude required to hold a correct but deeply unpopular position for seven years before the market finally agreed is underestimated by those who have never done it.", comment: "Patience while being publicly wrong." },
+    { word: "Perseverance", phonetic: "pur-suh-veer-uhns", definition: "Persistence in doing something despite difficulty or delay.", sentence: "The startup's perseverance through six rejections, two pivots, and one near-bankruptcy ultimately produced a product category that hadn't existed when they started.", comment: "Survival as a competitive strategy." },
+    { word: "Grit", phonetic: "grit", definition: "Courage and resolve; strength of character.", sentence: "The investor's simplest filter was grit — had the founder been through something hard and kept going? Everything else could be figured out.", comment: "The quality that keeps you in the game." },
+    { word: "Resilience", phonetic: "rih-zil-yuhn", definition: "The capacity to recover quickly from difficulties.", sentence: "The company's resilience after the data breach surprised everyone — it doubled its security investment, regained customer trust, and grew twenty-three percent the following year.", comment: "Comeback as strategy." },
+    { word: "Equanimity", phonetic: "ee-kwuh-nim-ih-tee", definition: "Mental calmness and composure, especially in difficult situations.", sentence: "The CEO delivered the profit warning with complete equanimity, which either reflected exceptional composure or the fact that she had already arranged her next role.", comment: "Calm that may or may not reflect what's inside." },
+    { word: "Composure", phonetic: "kum-poh-zhur", definition: "The state or feeling of being calm and in control.", sentence: "She maintained composure through three hours of hostile questioning from the parliamentary committee without once breaking eye contact or qualifying a single answer.", comment: "Stillness under pressure." },
+    { word: "Poise", phonetic: "poyz", definition: "Graceful and elegant bearing; composure and dignity of manner.", sentence: "The poise she displayed during the hostile takeover bid — measured, strategic, never reactive — became a case study in crisis communication.", comment: "Elegance in the middle of the mess." },
+    { word: "Gravitas", phonetic: "grav-ih-tahs", definition: "Dignity and seriousness of manner.", sentence: "The new chair immediately brought gravitas to proceedings that had previously resembled a disagreement between acquaintances at a dinner party.", comment: "The weight a room can feel." },
+    { word: "Panache", phonetic: "puh-nash", definition: "Flamboyant confidence of style or manner.", sentence: "He negotiated with panache — silk pocket square, unhurried gestures, and a counter-offer so audacious it made the other side laugh before it made them think.", comment: "Style as negotiating tool." },
+    { word: "Élan", phonetic: "ay-lon", definition: "Energy, style, and enthusiasm.", sentence: "The relaunch had genuine élan — new packaging, new campaign, new voice — the first time in a decade the brand had felt alive.", comment: "The feeling that makes a room lean forward." },
+    { word: "Verve", phonetic: "vurv", definition: "Enthusiasm and vigour, especially in artistic expression.", sentence: "The pitch had verve — every slide crackled with conviction and the room was sold before the financial model appeared.", comment: "Energy that precedes persuasion." },
+    { word: "Zeal", phonetic: "zeel", definition: "Great energy or enthusiasm in pursuit of a cause or objective.", sentence: "His zeal for customer service was so intense that he personally replied to every complaint email for the first three years — even after the company had a thousand employees.", comment: "Obsession focused on the right thing." },
+    { word: "Ardor", phonetic: "ar-dur", definition: "Enthusiasm or passion.", sentence: "The ardor with which she pursued the regulatory approval — nine countries in eight weeks — reflected total commitment to a deal she had spent a decade architecting.", comment: "Love for the mission disguised as logistics." },
+    { word: "Fervor", phonetic: "fur-vur", definition: "Intense and passionate feeling.", sentence: "The evangelical fervor of the early team meetings — when they genuinely believed they were saving the industry — gave way to a quieter, harder determination as the years went on.", comment: "Passion that matures into persistence." },
+    { word: "Alacrity", phonetic: "uh-lak-ruh-tee", definition: "Brisk and cheerful readiness.", sentence: "The acquisition team moved with alacrity — term sheet signed within forty-eight hours, exclusivity secured, financing committed all before the target's board had finished deliberating.", comment: "Speed that doesn't feel rushed." },
+    { word: "Celerity", phonetic: "suh-ler-ih-tee", definition: "Swiftness of movement; speed.", sentence: "The celerity with which the company pivoted away from its failing business model — strategy changed on a Tuesday, shipped on a Thursday — surprised every observer.", comment: "Fast in a way nobody expected." },
+    { word: "Dispatch", phonetic: "dih-spach", definition: "The sending of something for a purpose; prompt efficiency.", sentence: "He handled the crisis with dispatch — every affected customer was contacted within six hours and every media inquiry was answered the same day.", comment: "Efficiency calibrated to urgency." },
+    { word: "Promptitude", phonetic: "promp-tih-tyood", definition: "The quality of acting with immediate readiness.", sentence: "The board praised the CFO's promptitude in flagging the discrepancy — six hours earlier and two hundred million dollars more would have left the company.", comment: "Right time, every time." },
+    { word: "Expedition", phonetic: "ek-spuh-dish-un", definition: "Speed and efficiency in completing a task.", sentence: "The deal was closed with expedition that stunned the market — announced the Monday, signed the Friday, financed by the following Wednesday.", comment: "Moving before anyone can object." },
+    { word: "Perspicuity", phonetic: "pur-spuh-kyoo-ih-tee", definition: "The quality of having a ready insight into things; clearness.", sentence: "She had a rare perspicuity in earnings calls — asking precisely the one question that revealed everything the prepared answers had been designed to obscure.", comment: "Clarity as a superpower." },
+    { word: "Acumen", phonetic: "ak-yuh-men", definition: "The ability to make good judgements and quick decisions; shrewdness.", sentence: "His commercial acumen was unquestioned — every venture he touched turned profitable within eighteen months, by mechanisms nobody else had anticipated.", comment: "Business instinct at a professional grade." },
+    { word: "Discernment", phonetic: "dih-surn-ment", definition: "The ability to judge well; perceptive understanding.", sentence: "The fund's discernment in distinguishing genuine innovation from trend-following kept it out of three category collapses that destroyed competitors.", comment: "Telling the real from the performance of the real." },
+    { word: "Erudition", phonetic: "er-yuh-dish-un", definition: "Great knowledge or learning; scholarship.", sentence: "His erudition across economic history made him the only investor in the room who could contextualize the current moment without reaching for a recent data point.", comment: "The knowledge that prevents catastrophic surprise." },
+    { word: "Sapience", phonetic: "say-pee-uhns", definition: "Wisdom; the quality of being wise.", sentence: "The sapience of the chairman's silence during the crisis was noted by everyone — he said nothing for thirty-six hours and when he did speak, it ended the problem.", comment: "Wisdom that knows when not to act." },
+    { word: "Perspicacity", phonetic: "pur-spuh-kas-ih-tee", definition: "A ready capacity to understand things; shrewdness.", sentence: "The perspicacity of the early investors — who put in at seed stage on the basis of a demo and a whiteboard — became a legend when the company sold for four billion.", comment: "Seeing it before the evidence is visible." },
+    { word: "Sagacity", phonetic: "suh-gas-ih-tee", definition: "The quality of being sagacious; practical wisdom.", sentence: "The sagacity of turning down the acquisition offer at three billion — holding for five more years until it sold at twelve — was only obvious in retrospect.", comment: "Good judgment that looks like luck later." },
+    { word: "Judicious", phonetic: "joo-dish-uhs", definition: "Having, showing, or done with good judgment; sensible.", sentence: "The judicious allocation of capital — never chasing hot sectors, always building where the durable advantage was — compounded their way to a thirty-year record nobody could match.", comment: "Common sense applied consistently." },
+    { word: "Prudent", phonetic: "proo-dunt", definition: "Acting with or showing care and thought for the future.", sentence: "The prudent reserve of six months of cash — maintained against every CFO's advice to invest it — proved decisive when the credit markets froze for ninety days.", comment: "Caution that becomes a parachute." },
+    { word: "Circumspect", phonetic: "sur-kum-spekt", definition: "Wary and unwilling to take risks; careful to consider all circumstances.", sentence: "The circumspect dealmaker insisted on thirty days of customer calls before any letter of intent — a process that had prevented three disasters in twenty years.", comment: "Caution that saves more than it costs." },
+    { word: "Discreet", phonetic: "dih-skreet", definition: "Careful and prudent in one's speech or actions, especially to keep something confidential.", sentence: "The discreet approach to the restructuring — no press, no leaks, communicated only to those who needed to know — kept the deal value intact right up to signing.", comment: "Silence as strategic asset." },
+    { word: "Meticulous", phonetic: "muh-tik-yuh-luhs", definition: "Showing great attention to detail; very careful and precise.", sentence: "Her meticulous due diligence — checking every reference, reading every footnote, verifying every customer claim — had now caught three frauds in sixteen years of investing.", comment: "The work ethic that saves the fund." },
+    { word: "Fastidious", phonetic: "fa-stid-ee-uhs", definition: "Very attentive to and concerned about accuracy and detail.", sentence: "The fastidious underwriter had annotated every page of the prospectus with questions the company would spend four weeks answering before he agreed to proceed.", comment: "Precision that makes deals better or kills them correctly." },
+    { word: "Scrupulous", phonetic: "skroo-pyuh-luhs", definition: "Diligent, thorough, and attentive to details; having moral integrity.", sentence: "The scrupulous analysis — every assumption disclosed, every sensitivity tested, every conflicting data point acknowledged — was the rarest document produced by anyone on the street that year.", comment: "Thoroughness and honesty in the same work product." },
+    { word: "Assiduous", phonetic: "uh-sij-oo-uhs", definition: "Showing great care and perseverance.", sentence: "The assiduous research process — eighteen months of fieldwork, four hundred customer interviews, seventeen draft reports — produced a conviction level that no market move could shake.", comment: "Research that eliminates uncertainty." },
+    { word: "Indefatigable", phonetic: "in-dih-fat-ih-guh-buhl", definition: "Persisting tirelessly; never getting tired.", sentence: "The indefatigable dealmaker closed seventeen transactions in a single year, sleeping four hours a night and apparently requiring no recovery between time zones.", comment: "Energy that refuses explanation." },
+    { word: "Inexhaustible", phonetic: "in-ig-zawst-ih-buhl", definition: "Apparently never used up or brought to an end.", sentence: "His enthusiasm for the sector seemed inexhaustible — even after two failed ventures in the space, he was raising his third fund with more conviction than the first.", comment: "Passion that survives evidence." },
+    { word: "Plenitude", phonetic: "plen-ih-tyood", definition: "A large or sufficient amount; abundance.", sentence: "The plenitude of cash on the balance sheet was both the company's greatest strength and, in the absence of any ideas for deploying it, its most pressing problem.", comment: "Abundance without a plan is its own kind of trouble." },
+    { word: "Cornucopia", phonetic: "kor-nyuh-koh-pee-uh", definition: "An abundant supply of good things.", sentence: "The market correction produced a cornucopia of opportunities for the patient investor who had kept cash while everyone else was fully deployed at the peak.", comment: "The patient buyer's favourite season." },
+    { word: "Surfeit", phonetic: "sur-fit", definition: "An excessive amount of something.", sentence: "There was a surfeit of ambition and a deficit of execution — a description that fit every single company in the portfolio except one.", comment: "Too much of what doesn't matter." },
+    { word: "Surfaced", phonetic: "sur-fased", definition: "Brought into view; exposed after being hidden.", sentence: "The risk that finally surfaced had been visible in footnote thirty-one for three years, mentioned by nobody and read by almost no one at all.", comment: "The thing hiding where no one looks." },
+    { word: "Subtlety", phonetic: "sut-ul-tee", definition: "The quality of being delicate or difficult to detect.", sentence: "The subtlety of the accounting fraud was what made it so damaging — each individual adjustment was defensible, but together they added up to a lie.", comment: "Deception in increments." },
+    { word: "Nuance", phonetic: "nyoo-ahns", definition: "A subtle difference in meaning or expression.", sentence: "The nuance in the regulatory language — 'should' rather than 'must' — represented the difference between a binding obligation and an aspiration, and cost the company three years of unnecessary compliance work.", comment: "One word changing everything." },
+    { word: "Paradox", phonetic: "par-uh-doks", definition: "A seemingly absurd or contradictory statement that when investigated proves to be true.", sentence: "The paradox of the business was that cutting prices increased profits — a truth that took management four years of declining margins to eventually accept.", comment: "Counter-intuitive truths that the market enforces anyway." },
+
+    { word: "Equivocation", phonetic: "ih-kwiv-uh-kay-shun", definition: "The use of ambiguous language to conceal the truth or avoid commitment.", sentence: "After twenty minutes of equivocation, the journalist simply printed the most damaging interpretation — which, it turned out, was accurate.", comment: "The answer that invites the worst conclusion." },
+    { word: "Disingenuousness", phonetic: "dis-in-jen-yoo-uhs-nes", definition: "The quality of not being truthful, honest, or straightforward.", sentence: "The disingenuousness of the press release — celebrating a 'strategic partnership' which was in fact a distressed asset sale — was apparent to every journalist who read both documents.", comment: "The art of technically not lying." },
+    { word: "Cynicism", phonetic: "sin-ih-siz-uhm", definition: "An inclination to believe the worst of human nature and motives.", sentence: "Years in the industry had bred in him a robust cynicism — whenever a deal was described as 'mutually beneficial', he immediately started reading the small print.", comment: "Experience rebranded as pessimism." },
+    { word: "Scepticism", phonetic: "skep-tuh-siz-uhm", definition: "A questioning and doubting attitude.", sentence: "Her studied scepticism toward every pitch that included the phrase 'this time it's different' had protected the fund from a dozen category collapses.", comment: "Doubt as due diligence." },
+    { word: "Incredulity", phonetic: "in-kruh-dyoo-luh-tee", definition: "The state of being unwilling or unable to believe something.", sentence: "The incredulity of the credit committee was visible — a twenty-times leverage ratio on an unproven revenue stream was not a business plan, it was a prayer.", comment: "Surprise that reads as professional disbelief." },
+    { word: "Disillusionment", phonetic: "dis-ih-loo-zhun-ment", definition: "A feeling of disappointment resulting from the discovery that something is not as good as believed.", sentence: "The disillusionment among early employees was complete — what had been sold as a mission to democratize finance had become an exercise in extracting fees from the least financially sophisticated.", comment: "When the mission becomes the pitch." },
+    { word: "Apathy", phonetic: "ap-uh-thee", definition: "Lack of interest, enthusiasm, or concern.", sentence: "Shareholder apathy was the company's greatest shield — only seven percent of investors voted at the AGM, so every management resolution passed unopposed.", comment: "Indifference that enables bad governance." },
+    { word: "Indifference", phonetic: "in-dif-ur-uhns", definition: "Lack of interest, concern, or sympathy.", sentence: "The indifference of institutional investors to the executive pay resolution — only eighteen percent voted against — sent exactly the wrong message.", comment: "Passive approval of active excess." },
+    { word: "Ambivalence", phonetic: "am-biv-uh-luhns", definition: "Having mixed feelings or contradictory ideas about something.", sentence: "The board's ambivalence about the takeover — obvious in every non-answer they gave — was itself the most informative thing they communicated all quarter.", comment: "Mixed feelings as unintentional disclosure." },
+    { word: "Vacuousness", phonetic: "vak-yoo-uhs-nes", definition: "The quality of lacking thought, intelligence, or meaningful content.", sentence: "The management presentation was remarkable for its vacuousness — eleven slides on 'purpose' and one slide on financial targets described only as 'ambitious'.", comment: "Depth-free content delivered with great confidence." },
+    { word: "Ineptitude", phonetic: "in-ep-tih-tyood", definition: "Lack of skill or ability.", sentence: "The ineptitude of the transition planning was total — the new system was switched on while the old one was still live, with predictable consequences.", comment: "Failure as a systems failure, not a personnel one." },
+    { word: "Incompetence", phonetic: "in-kom-puh-tuhns", definition: "Inability to do something successfully; ineffectiveness.", sentence: "The incompetence was staggering but completely invisible from the outside until the product launched, immediately crashed, and was recalled within seventy-two hours.", comment: "Invisible until launch day." },
+    { word: "Negligence", phonetic: "neg-luh-juhns", definition: "Failure to take proper care over something.", sentence: "The negligence claim was difficult to defend: the risk had appeared in every quarterly report for three years and no action had been taken on any of them.", comment: "Not malice, just not caring enough." },
+    { word: "Recklessness", phonetic: "rek-lis-nes", definition: "Lack of regard for the consequences of one's actions.", sentence: "The recklessness of the leveraged buyout structure only became apparent when two of the company's three customers cancelled contracts in the same month.", comment: "Debt load that ignores downside scenarios." },
+    { word: "Imprudence", phonetic: "im-proo-duhns", definition: "Lack of care for the consequences of an action; indiscretion.", sentence: "The imprudence of announcing the acquisition before financing was secured became embarrassingly clear when the banks withdrew three weeks later.", comment: "Celebrating before the money is confirmed." },
+    { word: "Profligacy", phonetic: "prof-lih-guh-see", definition: "Reckless extravagance or wastefulness in the use of resources.", sentence: "The profligacy of the marketing spend — fifty million dollars in six months with no attribution model and no measurable ROI — was the clearest evidence the company was not run by anyone who had ever spent their own money.", comment: "Other people's money spent without consequence." },
+    { word: "Corruption", phonetic: "kuh-rup-shun", definition: "Dishonest or fraudulent conduct, especially by those in power.", sentence: "The corruption was systemic — not one individual making bad choices, but an entire organization structured to reward them.", comment: "When the institution is the problem." },
+    { word: "Subterfuge", phonetic: "sub-tur-fyooj", definition: "Deceit used in order to achieve one's goal.", sentence: "The merger was approved through subterfuge — the true integration plan was withheld from the regulator until the deal was legally irreversible.", comment: "A plan achieved by misdirection." },
+    { word: "Complicity", phonetic: "kum-plis-ih-tee", definition: "The state of being involved with others in wrongdoing.", sentence: "The auditor's complicity in the fraud — signing off on accounts they had not verified — cost the firm its license and five partners their freedom.", comment: "Silence or inaction as participation." },
+    { word: "Collusion", phonetic: "kuh-loo-zhun", definition: "Secret agreement or cooperation for an illegal or deceitful purpose.", sentence: "The price-fixing collusion was discovered when a disgruntled executive forwarded the group chat to a reporter, who immediately recognized what they were reading.", comment: "Conspiracy monetized until someone talks." },
+    { word: "Cartel", phonetic: "kar-tel", definition: "An association of manufacturers or suppliers with the purpose of maintaining prices at a high level.", sentence: "The global shipping cartel had been operating for eleven years, adding an estimated fifteen percent to the cost of every import and export across three continents.", comment: "Price-fixing at industrial scale." },
+    { word: "Monopoly", phonetic: "muh-nop-uh-lee", definition: "The exclusive possession or control of the supply of a service or commodity.", sentence: "The de facto monopoly had taken thirty years to build and was dismantled by a regulator's single ruling in a Tuesday morning hearing.", comment: "Thirty years to build, one day to break." },
+    { word: "Oligopoly", phonetic: "ol-ih-gop-uh-lee", definition: "A state of limited competition in which a market is shared by a small number of producers or sellers.", sentence: "The oligopoly in wireless carriers meant customers could choose between three essentially identical offerings at essentially identical prices.", comment: "Competition in name only." },
+    { word: "Duopoly", phonetic: "dyoo-op-uh-lee", definition: "A situation in which two suppliers dominate a market.", sentence: "The duopoly controlled ninety-one percent of the search market globally — a fact that regulators in three jurisdictions found simultaneously concerning.", comment: "Two players, zero meaningful competition." },
+    { word: "Encumbrance", phonetic: "en-kum-brans", definition: "A burden or impediment; a mortgage or other claim on property.", sentence: "The property came with a significant encumbrance — a lien dating back to 1987 that no one had noticed during the original acquisition.", comment: "The problem hiding in the title search." },
+    { word: "Lien", phonetic: "leen", definition: "A right to keep possession of property belonging to another person until a debt is paid.", sentence: "The undisclosed lien on the flagship asset torpedoed the refinancing at the last moment, forcing a distressed sale at thirty percent below valuation.", comment: "The creditor's invisible hand on your asset." },
+    { word: "Foreclosure", phonetic: "for-kloh-zhur", definition: "The process by which a lender takes control of a mortgaged property after a borrower fails to make payments.", sentence: "Foreclosure proceedings began the morning after the company missed its third consecutive quarterly debt payment — a process that moved faster than anyone had anticipated.", comment: "The bank's version of taking the keys." },
+    { word: "Liquidation", phonetic: "lik-wih-day-shun", definition: "The process of converting a business into liquid assets, especially to pay debts.", sentence: "The liquidation returned ten cents on the dollar to unsecured creditors — a brutal reminder of where they stood in a capital structure they had never read carefully enough.", comment: "The orderly distribution of not enough money." },
+    { word: "Receivership", phonetic: "rih-see-vur-ship", definition: "The state of a business that has been placed under the control of a receiver because of insolvency.", sentence: "The company entered receivership on a Wednesday afternoon, just forty-eight hours after its final fundraising round had been publicly announced as oversubscribed.", comment: "The ending that follows the fundraise you didn't do." },
+    { word: "Administration", phonetic: "ad-min-ih-stray-shun", definition: "A legal process in which an insolvent company is run by an administrator to try to rescue it.", sentence: "Administration gave the company six months of breathing room — barely enough to renegotiate the leases, settle the vendor disputes, and find a buyer with limited expectations.", comment: "The last structured chance before liquidation." },
+    { word: "Restitution", phonetic: "res-tih-tyoo-shun", definition: "The restoration of something lost or stolen to its proper owner; compensation.", sentence: "The court ordered full restitution of all client funds — a figure that, once calculated, exceeded every asset the defendant had ever legally possessed.", comment: "Making whole what was taken." },
+    { word: "Remuneration", phonetic: "rih-myoo-nuh-ray-shun", definition: "Money paid for work or a service; payment, wages.", sentence: "The remuneration committee's annual report ran to sixty pages but contained a single, unavoidable conclusion: the CEO was paid six hundred times the median employee.", comment: "Compensation given a longer, more defensible name." },
+    { word: "Emolument", phonetic: "ih-mol-yuh-munt", definition: "A salary, fee, or profit from employment or office.", sentence: "The constitutionality of receiving foreign emoluments while holding public office was debated by lawyers while the business continued undisturbed.", comment: "Payments that become constitutional questions." },
+    { word: "Stipend", phonetic: "sty-pend", definition: "A fixed regular sum paid as a salary or allowance.", sentence: "The non-executive directors received a stipend of eighty thousand pounds a year to attend four meetings and sign off on an audit committee report they received the morning of the meeting.", comment: "Payment for the minimum required." },
+    { word: "Dividend", phonetic: "div-uh-dend", definition: "A sum of money paid regularly by a company to its shareholders out of its profits.", sentence: "The dividend was maintained through three years of losses — funded by debt — to avoid the signal that cutting it would send to the market.", comment: "Borrowing to appear profitable." },
+    { word: "Buyback", phonetic: "by-bak", definition: "The repurchase by a company of its own shares, reducing the number in circulation.", sentence: "The fifty-billion-dollar buyback program was announced the same week the company reduced its pension contributions to the statutory minimum.", comment: "Returning cash to shareholders; removing it from employees." },
+    { word: "Windfall", phonetic: "wind-fawl", definition: "A large amount of money or other good thing that arrives unexpectedly.", sentence: "The windfall from the patent settlement allowed the company to clear its debt, return capital to shareholders, and invest in R&D simultaneously — a luxury it had not had in years.", comment: "Unexpected money that changes what's possible." },
+    { word: "Bonanza", phonetic: "buh-nan-zuh", definition: "A situation or event that creates a sudden increase in wealth, good fortune, or profits.", sentence: "The commodity price spike was a bonanza for the mining companies — revenues doubled in a quarter while costs were largely fixed.", comment: "Being in the right business at the right moment." },
+    { word: "Serendipity", phonetic: "ser-un-dip-ih-tee", definition: "The occurrence and development of events by chance in a happy or beneficial way.", sentence: "The discovery of the adjacent market was pure serendipity — the customer who used the product in an unintended way and changed the company's entire direction in one email.", comment: "Luck you have to be paying attention to notice." },
+    { word: "Kismet", phonetic: "kiz-met", definition: "Destiny; fate.", sentence: "The two companies had been circling each other for a decade — when they finally merged, both sides called it kismet, which is one word for a decade of failed independent strategies.", comment: "Destiny achieved via exhaustion of the alternatives." },
+    { word: "Providence", phonetic: "prov-ih-duhns", definition: "Timely preparation for future eventualities; protective care of God or nature.", sentence: "What the founding partner called providence, the analyst called survivorship bias — the same reckless bet could have destroyed the company as easily as it saved it.", comment: "Luck reframed as divine endorsement." },
+    { word: "Serendipitous", phonetic: "ser-un-dip-ih-tuhs", definition: "Occurring or discovered by chance in a happy or beneficial way.", sentence: "The serendipitous meeting at a conference — two founders with complementary technologies and mutual investors — led to a merger that neither had been seeking.", comment: "The right collision at the right moment." },
+    { word: "Vicissitude", phonetic: "vih-sis-ih-tyood", definition: "A change of circumstances or fortune, typically one that is unwelcome or unpleasant.", sentence: "After forty years in the business, she had seen every vicissitude the markets could produce and refused to panic at any of them.", comment: "The professional's word for 'bad things happen'." },
+    { word: "Vagary", phonetic: "vay-guh-ree", definition: "An unexpected and inexplicable change in a situation or in someone's behaviour.", sentence: "The vagaries of the monetary policy cycle had always been unpredictable, but the speed of the current pivot left every model in the industry useless.", comment: "Unpredictability with institutional consequences." },
+    { word: "Extemporaneous", phonetic: "eks-tem-puh-ray-nee-uhs", definition: "Spoken or done without preparation; improvised.", sentence: "The extemporaneous remarks at the shareholder meeting were the most honest twenty minutes of financial disclosure the company had produced in a decade.", comment: "Truth that slips out when the script runs out." },
+    { word: "Impromptu", phonetic: "im-promp-tyoo", definition: "Done without being planned or rehearsed; spontaneous.", sentence: "The impromptu press conference — called in thirty minutes, without lawyers, without advisors — gave the journalist exactly what she needed and the company three days of damage control.", comment: "Honesty you'll spend a week walking back." },
+    { word: "Cavalier", phonetic: "kav-uh-leer", definition: "Showing a lack of proper concern; dismissive.", sentence: "The cavalier attitude toward data security — 'we've never been hacked' — proved to be the most expensive sentence spoken by any executive that decade.", comment: "Complacency that predicts a future headline." },
+    { word: "Nonchalant", phonetic: "non-shuh-lahnt", definition: "Feeling or appearing casually calm and relaxed.", sentence: "His nonchalant response to the profit warning — delivered while pouring himself water and adjusting his tie — infuriated investors who had lost considerable money by lunchtime.", comment: "The calm that reads as contempt." },
+    { word: "Sangfroid", phonetic: "sahn-frwah", definition: "Composure or coolness under pressure; literally 'cold blood'.", sentence: "The sangfroid she displayed while simultaneously managing a product recall, a regulatory investigation, and a hostile takeover became the defining quality of her tenure.", comment: "Ice-cold competence in a three-front crisis." },
+
+    { word: "Redolent", phonetic: "red-uh-luhnt", definition: "Strongly reminiscent or suggestive of something.", sentence: "The new headquarters was redolent of the 1990s dot-com excess — a rooftop bar, a foosball room, and a slide between floors, all installed two months before the Series C closed.", comment: "Reminiscent of a cautionary tale." },
+    { word: "Evocative", phonetic: "ih-vok-uh-tiv", definition: "Bringing strong images, memories, or feelings to mind.", sentence: "The campaign was powerfully evocative of a simpler time — which worked brilliantly until younger customers noted the 'simpler time' in question was before they were born.", comment: "Nostalgia as a strategy with an expiry date." },
+    { word: "Tropes", phonetic: "trohps", definition: "Recurring themes, devices, or clichés in a particular area.", sentence: "The pitch deck hit every startup trope perfectly — hockey stick chart, massive TAM, the phrase 'we are the Uber of X' — all of which the VC had seen eleven times that morning.", comment: "Clichés that mark amateur hour." },
+    { word: "Boilerplate", phonetic: "boy-lur-playt", definition: "Standardized language or clauses used routinely in legal or other documents.", sentence: "Buried in the boilerplate on page forty-four was a clause that transferred all intellectual property to the acquirer regardless of whether the deal completed.", comment: "The section where the important things hide." },
+    { word: "Lingua Franca", phonetic: "ling-gwuh frank-uh", definition: "A language systematically used to make communication possible between people who do not share a native language.", sentence: "In global M&A, investment banking English functions as a lingua franca — a dialect of caveats, conditionals, and constructive ambiguity understood in every capital city.", comment: "The language everyone speaks badly and correctly." },
+    { word: "Aphorism", phonetic: "af-uh-riz-uhm", definition: "A pithy observation which contains a general truth.", sentence: "The investor's favourite aphorism — 'the market can stay irrational longer than you can stay solvent' — was displayed in his office directly above a framed receipt from his one truly catastrophic trade.", comment: "Wisdom kept close to its origin story." },
+    { word: "Axiom", phonetic: "ak-see-uhm", definition: "A statement or proposition regarded as self-evidently true.", sentence: "The axiom that 'market share bought below cost of goods is not a business model' had been obvious to everyone except the fourteen companies that had tried it in the previous decade.", comment: "True even before the evidence arrives." },
+    { word: "Maxim", phonetic: "mak-sim", definition: "A short statement expressing a general truth or rule of conduct.", sentence: "The firm's founding maxim — 'first, understand. Second, decide. Third, never revisit unless the data changes' — had produced fewer decisions and better ones than any competitor.", comment: "A rule simple enough to actually follow." },
+    { word: "Dictum", phonetic: "dik-tum", definition: "A formal pronouncement from an authoritative source; a well-known saying.", sentence: "The chairman's dictum — 'no meeting finishes without an owner, a deadline, and a consequence' — transformed the company's culture in two quarters.", comment: "Authority made executable." },
+    { word: "Pronouncement", phonetic: "pruh-nowns-munt", definition: "A formal or authoritative announcement or declaration.", sentence: "The CEO's pronouncement — 'we will be profitable by Q3' — was made at Q3 of the previous year; the new Q3 was approaching and no one dared ask about it.", comment: "Commitment reinterpreted on a rolling basis." },
+    { word: "Manifesto", phonetic: "man-ih-fes-toh", definition: "A public declaration of policy, aims, or motives.", sentence: "The manifesto was elegantly written, morally unimpeachable, and completely disconnected from any decision the company had actually made in the previous eighteen months.", comment: "Aspirations in prose, preserved in amber." },
+    { word: "Polemic", phonetic: "puh-lem-ik", definition: "A strong verbal or written attack on someone or something.", sentence: "The bearish research note was less an analysis and more a polemic — fourteen pages of documented outrage published under the unusually honest title 'This Is Fraud'.", comment: "Opinion armoured in evidence." },
+    { word: "Diatribe", phonetic: "dy-uh-tryb", definition: "A forceful and bitter verbal attack against someone or something.", sentence: "The shareholder letter descended into diatribe by page three — understandable, given that the board had approved a record bonus package the day after the profit warning.", comment: "Feedback that arrives at volume." },
+    { word: "Harangue", phonetic: "huh-rang", definition: "A lengthy and aggressive speech directed at someone.", sentence: "The AGM was dominated by a forty-minute harangue from a minor shareholder who had clearly waited all year for this moment and had brought printed slides.", comment: "Public punishment delivered democratically." },
+    { word: "Tirade", phonetic: "ty-rayd", definition: "A long, angry speech of criticism or accusation.", sentence: "The voicemail-tirade the CEO left for the analyst who downgraded the stock was played in full at the employment tribunal.", comment: "Anger delivered into a recording device." },
+    { word: "Opprobrium", phonetic: "uh-proh-bree-uhm", definition: "Harsh criticism or censure.", sentence: "The public opprobrium directed at the bank for its role in the miselling scandal forced a board reshuffle and an apology remarkable for its lack of apology.", comment: "Collective disgust with an institutional target." },
+    { word: "Castigation", phonetic: "kas-tih-gay-shun", definition: "Severe criticism or punishment.", sentence: "The regulator's castigation of the firm in the enforcement notice — language harsh enough to be unusual in official documents — made clear this was not a routine sanction.", comment: "Criticism so severe it becomes a legal record." },
+    { word: "Censure", phonetic: "sen-shur", definition: "The expression of formal disapproval.", sentence: "A formal censure by the professional body did not end the career, but made every subsequent client conversation considerably more complicated.", comment: "Official disapproval with a paper trail." },
+    { word: "Condemnation", phonetic: "kon-dem-nay-shun", definition: "The expression of very strong disapproval; blame.", sentence: "The international condemnation of the tax arrangement was unanimous enough to prompt a rapid 'voluntary' change to the structure within three weeks of the newspaper investigation.", comment: "Disapproval that arrives with consequences." },
+    { word: "Admonishment", phonetic: "ad-mon-ish-munt", definition: "A gentle or friendly reproof; a warning.", sentence: "The regulator's admonishment — formal enough to be on the record, mild enough to avoid public disclosure — was precisely calibrated to warn without punishing.", comment: "The official version of 'don't do it again'." },
+    { word: "Rebuke", phonetic: "rih-byook", definition: "Express sharp disapproval or criticism of someone because of their behaviour or actions.", sentence: "The judge's rebuke from the bench — 'this behaviour would be unacceptable in a first-year student, let alone a CFO' — was the sentence most quoted in the business press that week.", comment: "Disapproval with the microphone on." },
+    { word: "Remonstrance", phonetic: "rih-mon-strans", definition: "A forcefully reproachful protest.", sentence: "Despite the formal remonstrance from three independent directors, the bonus was approved and the directors resigned, which was probably the intended outcome all along.", comment: "Formal protest that changes nothing." },
+    { word: "Contrite", phonetic: "kun-tryt", definition: "Feeling or expressing remorse or penitence.", sentence: "The contrite apology was precisely worded enough to accept responsibility for nothing specific while appearing to accept responsibility for everything generally.", comment: "Remorse as legal strategy." },
+    { word: "Penitent", phonetic: "pen-ih-tuhnt", definition: "Feeling or showing sorrow and regret for having done wrong.", sentence: "The penitent CEO's testimony — eyes down, voice cracking on cue — impressed no one on the committee but impressed every journalist in the press gallery.", comment: "Remorse calibrated for cameras." },
+    { word: "Contrition", phonetic: "kun-trish-un", definition: "The state of feeling remorseful and penitent.", sentence: "His contrition at the press conference lasted exactly as long as it took for the fine to be paid, after which normal behaviour resumed promptly.", comment: "Temporary humility with a built-in end date." },
+    { word: "Absolution", phonetic: "ab-suh-loo-shun", definition: "Formal release from guilt, obligation, or punishment.", sentence: "The out-of-court settlement was the corporate equivalent of absolution — paying for sins without admitting that sins had been committed.", comment: "Paid forgiveness that admits nothing." },
+    { word: "Exoneration", phonetic: "ig-zon-uh-ray-shun", definition: "The action of officially absolving someone from blame or criminal charge.", sentence: "The full exoneration arrived three years after the allegations — by which point the career had ended, the reputation had not recovered, and the apology was not widely covered.", comment: "Justice delayed until it's too late." },
+    { word: "Vindication", phonetic: "vin-duh-kay-shun", definition: "The action of clearing someone of blame or suspicion.", sentence: "The decade-long vindication of the short seller's thesis arrived in the form of a criminal indictment against the management team he had accused from the start.", comment: "Right eventually, damaged in the meanwhile." },
+    { word: "Exculpation", phonetic: "eks-kul-pay-shun", definition: "The action of clearing someone from blame or fault.", sentence: "The exculpation of the auditor relied on a narrow legal reading that was technically sound and morally unconvincing to anyone who had read the report.", comment: "Not guilty. Not proud of it." },
+    { word: "Impeccable", phonetic: "im-pek-uh-buhl", definition: "In accordance with the highest standards; faultless.", sentence: "Her impeccable record — no losses in the down years, no underperformance in the up years — was so consistent that regulators periodically investigated it as a statistical impossibility.", comment: "Excellence that triggers suspicion." },
+    { word: "Inimitable", phonetic: "ih-nim-ih-tuh-buhl", definition: "So good or unusual as to be impossible to copy.", sentence: "His inimitable reading of distressed situations — sensing the turnaround before it was visible in any data — was never fully explained and never successfully replicated.", comment: "Skills that die with their owner." },
+    { word: "Quintessential", phonetic: "kwin-tuh-sen-shuhl", definition: "Representing the most perfect or typical example of a quality or class.", sentence: "The company was the quintessential late-cycle acquisition — bought at the peak by the buyer most determined not to miss the category, sold at the trough two years later.", comment: "Perfect example. Wrong moment." },
+    { word: "Archetypal", phonetic: "ar-kih-ty-pul", definition: "Very typical of a certain kind of person or thing; representative of an original type.", sentence: "The archetypal growth-at-all-costs founder: charismatic, visionary, impossible to work for, and genuinely transformative — until the same qualities that built the company destroyed it.", comment: "The template from which legends and lawsuits are made." },
+    { word: "Emblematic", phonetic: "em-bluh-mat-ik", definition: "Serving as a symbol of a particular quality or concept; typical.", sentence: "The failed launch became emblematic of a wider cultural problem — an organization so afraid of internal conflict that bad news never reached the people who could have acted on it.", comment: "One event carrying all the symbolism of a decade." },
+    { word: "Symptomatic", phonetic: "simp-tuh-mat-ik", definition: "Serving as a symptom or sign, especially of something undesirable.", sentence: "The high turnover among junior staff was symptomatic of a leadership culture so hostile that survival required either thick skin or low standards.", comment: "The visible sign of the invisible problem." },
+    { word: "Illustrative", phonetic: "ih-lus-truh-tiv", definition: "Serving as an example or explanation.", sentence: "The case was illustrative of everything regulators had warned about for a decade: disclosure without disclosure; compliance without substance; accountability without consequence.", comment: "The textbook example nobody wanted to be." },
+    { word: "Instructive", phonetic: "in-struk-tiv", definition: "Useful and informative.", sentence: "The failure was instructive precisely because it was so avoidable — every warning sign had been visible, documented, and formally ignored.", comment: "Lessons delivered at full cost." },
+    { word: "Revelatory", phonetic: "rev-uh-luh-tor-ee", definition: "Revealing something hitherto unknown.", sentence: "The depositions were revelatory — not because of what anyone said, but because of how consistently everyone refused to say anything about the same specific week in March.", comment: "Silence that speaks volumes." },
+    { word: "Incriminating", phonetic: "in-krim-ih-nay-ting", definition: "Making someone appear guilty of a crime or wrongdoing.", sentence: "The incriminating email chain had survived every deletion attempt because three people had forwarded it before the retention policy was mysteriously changed that Friday afternoon.", comment: "Digital evidence with a longer memory than the sender." },
+    { word: "Damning", phonetic: "dam-ing", definition: "Presenting or providing evidence for the condemnation of.", sentence: "The most damning testimony was the simplest: asked whether he had read the risk report, he said yes; asked whether he had understood it, he said yes; asked whether he had acted on it, he paused for eleven seconds.", comment: "The silence that says everything." },
+    { word: "Unimpeachable", phonetic: "un-im-pee-chuh-buhl", definition: "Not able to be doubted, questioned, or criticized; entirely trustworthy.", sentence: "The independent reviewer's reputation was unimpeachable, which is precisely why management had spent three weeks trying to find a reason not to appoint her.", comment: "Credibility as a threat to certain people." },
+    { word: "Categorical", phonetic: "kat-uh-gor-ih-kul", definition: "Unambiguously explicit and direct.", sentence: "The categorical denial issued at 9am was contradicted by the documentary evidence made public at 2pm — a record for shortest interval between denial and refutation.", comment: "Certainty that ages badly." },
+    { word: "Unequivocal", phonetic: "un-ih-kwiv-uh-kul", definition: "Leaving no doubt; unambiguous.", sentence: "The board's unequivocal support for the CEO was expressed in a statement released on Thursday; by the following Monday he had resigned by mutual agreement.", comment: "Unanimous until it isn't." },
+    { word: "Irrefutable", phonetic: "ir-ih-fyoo-tuh-buhl", definition: "Impossible to deny or disprove.", sentence: "The irrefutable evidence arrived in the form of seventeen thousand emails, two hundred hours of recorded calls, and a spreadsheet titled, helpfully, 'Do Not Share'.", comment: "Truth with its own filing system." },
+    { word: "Incontrovertible", phonetic: "in-kon-truh-vur-tuh-buhl", definition: "Not able to be denied or disputed.", sentence: "The incontrovertible conclusion of the independent review — that every level of management had known and said nothing — made the usual 'rogue employee' defence impossible.", comment: "The finding nobody can argue with." },
+    { word: "Indisputable", phonetic: "in-dih-spyoo-tuh-buhl", definition: "Not able to be challenged or denied.", sentence: "The indisputable market leadership position they had held for fifteen years disappeared in three — a pace of change that the board's annual strategy review had not once modelled.", comment: "Certainty that requires continuous defence." },
+    { word: "Inexplicable", phonetic: "in-eks-plih-kuh-buhl", definition: "Unable to be explained or accounted for.", sentence: "The inexplicable eighteen-month delay between identifying the product defect and recalling it became the central fact of the regulatory case that followed.", comment: "The gap that condemns everyone in it." },
+    { word: "Unfathomable", phonetic: "un-fath-uh-muh-buhl", definition: "Incapable of being fully explored or understood.", sentence: "The losses were not just large — they were unfathomable in the context of a strategy that had been described to investors as 'essentially market-neutral' for eleven quarters.", comment: "Losses that exceed the language used to describe the strategy." },
+    { word: "Insuperable", phonetic: "in-soo-pur-uh-buhl", definition: "Impossible to overcome.", sentence: "The regulatory barriers were insuperable given the current political environment — not impossible in principle, but impossible within the funding runway they had left.", comment: "The wall that doesn't move." },
+    { word: "Intractable", phonetic: "in-trak-tuh-buhl", definition: "Hard or impossible to deal with or solve.", sentence: "The debt restructuring was intractable because three of the eight creditors had already sold their positions to a hedge fund explicitly investing in failed negotiations.", comment: "A problem that wants to remain unsolved." },
+    { word: "Recalcitrant", phonetic: "rih-kal-sih-truhnt", definition: "Having an obstinately uncooperative attitude toward authority.", sentence: "The recalcitrant holdout creditor refused every term, blocked every vote, and eventually extracted a settlement three times larger than they would have received from the original plan.", comment: "Obstruction as a negotiating strategy." },
+    { word: "Refractory", phonetic: "rih-frak-tuh-ree", definition: "Stubborn or unmanageable; resistant to a process or stimulus.", sentence: "The refractory board member had voted against every strategic initiative for a decade and was rewarded with a standing ovation from shareholders at the AGM when time proved her right on all of them.", comment: "The contrarian the institution eventually thanks." }
+
+];
+
+        // ─── APP LOGIC ────────────────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            const wordTitle = document.getElementById('wordTitle');
+            const wordDefinition = document.getElementById('wordDefinition');
+            const wordSentence = document.getElementById('wordSentence');
+            const wordComment = document.getElementById('wordComment');
+            const commentSection = document.getElementById('commentSection');
+            const newWordBtn = document.getElementById('newWordBtn');
+            const listenBtn = document.getElementById('listenBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const wordCard = document.getElementById('wordCard');
+            const toast = document.getElementById('toast');
+            const wordPhonetic = document.getElementById('wordPhonetic');
+            const recordBtn = document.getElementById('recordBtn');
+            const recordStatus = document.getElementById('recordStatus');
+            const recordingUI = document.getElementById('recordingUI');
+            const resultUI = document.getElementById('resultUI');
+            const scoreBadge = document.getElementById('scoreDisplay');
+            const scoreValue = document.getElementById('scoreValue');
+            const skipBtn = document.getElementById('skipBtn');
+            const likeBtn = document.getElementById('likeBtn');
+            const dislikeBtn = document.getElementById('dislikeBtn');
+            const historyBtn = document.getElementById('historyBtn');
+            const historyDropdown = document.getElementById('historyDropdown');
+            const historyList = document.getElementById('historyList');
+
+            let availableWords = [...wordsDatabase];
+            let currentWordObj = null;
+            let wordHistory = [];
+
+            const synth = window.speechSynthesis;
+            let availableVoices = [];
+
+            function loadVoices() { availableVoices = synth.getVoices(); }
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            let recognition = null;
+            let isRecording = false;
+            let micPermissionGranted = false;
+
+            
+            // Removed getUserMedia hack as it breaks Safari
+            if (SpeechRecognition) {
+                try {
+                    recognition = new SpeechRecognition();
+                    recognition.continuous = false;
+                    recognition.lang = 'en-US';
+                    recognition.interimResults = false;
+                    recognition.maxAlternatives = 1;
+
+                    let recognitionTimeout = null;
+
+                    recognition.onstart = () => {
+                        isRecording = true;
+                        recordBtn.classList.add('recording');
+                        recordStatus.textContent = "Listening...";
+                        clearTimeout(recognitionTimeout);
+                        recognitionTimeout = setTimeout(() => {
+                            if (isRecording) { try { recognition.stop(); } catch (e) { } }
+                        }, 3500);
+                    };
+
+                    recognition.onresult = (event) => {
+                        clearTimeout(recognitionTimeout);
+                        const transcript = event.results[event.resultIndex][0].transcript.trim().toLowerCase();
+                        calculateAndShowScore(transcript, currentWordObj.word.toLowerCase());
+                    };
+
+                    recognition.onerror = (event) => {
+                        clearTimeout(recognitionTimeout);
+                        console.error("Speech recognition error", event.error);
+                        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                            recordStatus.textContent = "Mic blocked — allow it in browser settings.";
+                            skipBtn.style.display = 'inline-block';
+                        } else if (event.error === 'aborted') {
+                            recordStatus.textContent = "Recording aborted. Try again.";
+                            skipBtn.style.display = 'inline-block';
+                        } else if (event.error === 'no-speech') {
+                            recordStatus.textContent = "Didn't catch that. Try again.";
+                        } else if (event.error === 'network') {
+                            recordStatus.textContent = "No internet for speech. Use offline skip ↓";
+                            skipBtn.style.display = 'inline-block';
+                        } else {
+                            recordStatus.textContent = "Error: " + event.error;
+                        }
+                        recordBtn.classList.remove('recording');
+                        isRecording = false;
+                    };
+
+                    recognition.onend = () => {
+                        isRecording = false;
+                        recordBtn.classList.remove('recording');
+                        if (recordingUI.style.display !== 'none') {
+                            if (recordStatus.textContent === "Listening..." || recordStatus.textContent === "Recording aborted. Try again.") {
+                                setTimeout(() => {
+                                    if (recordingUI.style.display !== 'none') recordStatus.textContent = "Click to test your pronunciation";
+                                }, 2000);
+                            }
+                        }
+                    };
+
+                } catch (e) {
+                    console.error("Failed to initialize SpeechRecognition:", e);
+                    setupMicFallback("Microphone init failed. Try Chrome.");
+                }
+            } else {
+                // Safari on file:// or old browser — speech API unavailable
+                setupMicFallback("Mic needs HTTPS. Use Skip ↓ or open via Chrome.");
+            }
+
+            function setupMicFallback(msg) {
+                recordStatus.innerHTML = msg;
+                recordBtn.style.opacity = '0.5';
+                recordBtn.style.cursor = 'not-allowed';
+                skipBtn.style.display = 'inline-block';
+            }
+
+            skipBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                recordStatus.textContent = "Skipping mic check...";
+                setTimeout(() => { calculateAndShowScore("", currentWordObj.word.toLowerCase()); }, 300);
+            });
+
+            function similarityScore(s1, s2) {
+                let longer = s1, shorter = s2;
+                if (s1.length < s2.length) { longer = s2; shorter = s1; }
+                let longerLength = longer.length;
+                if (longerLength == 0) return 1.0;
+                return (longerLength - editDistance(longer, shorter)) / parseFloat(longerLength);
+            }
+
+            function editDistance(s1, s2) {
+                s1 = s1.toLowerCase(); s2 = s2.toLowerCase();
+                let costs = [];
+                for (let i = 0; i <= s1.length; i++) {
+                    let lastValue = i;
+                    for (let j = 0; j <= s2.length; j++) {
+                        if (i == 0) { costs[j] = j; }
+                        else if (j > 0) {
+                            let newValue = costs[j - 1];
+                            if (s1.charAt(i - 1) != s2.charAt(j - 1))
+                                newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+                            costs[j - 1] = lastValue;
+                            lastValue = newValue;
+                        }
+                    }
+                    if (i > 0) costs[s2.length] = lastValue;
+                }
+                return costs[s2.length];
+            }
+
+            function calculateAndShowScore(spokenWord, targetWord) {
+                let rawScore = 0;
+                if (spokenWord === targetWord || spokenWord.includes(targetWord) || targetWord.includes(spokenWord)) {
+                    rawScore = 1.0;
+                } else {
+                    rawScore = similarityScore(spokenWord, targetWord);
+                }
+                let percentage = Math.round(rawScore * 100);
+                if (percentage > 70 && percentage < 100) percentage += 10;
+                if (percentage > 100) percentage = 100;
+
+                scoreValue.textContent = percentage + "%";
+                scoreBadge.className = 'score-badge';
+                let commentText = "";
+                if (percentage >= 80) {
+                    commentText = "🎯 Excellent!";
+                } else if (percentage >= 50) {
+                    scoreBadge.classList.add('medium-score');
+                    commentText = "👍 Getting there!";
+                } else {
+                    scoreBadge.classList.add('low-score');
+                    commentText = "❌ Try listening first.";
+                }
+                recordStatus.textContent = commentText;
+                recordingUI.style.display = 'none';
+                resultUI.style.display = 'flex';
+                setTimeout(() => { showResult(); }, 800);
+            }
+
+            
+            function showResult() {
+                // Show result without clicking listen immediately, as Safari blocks audio without gesture
+                // User has to click listen manually
+                listenBtn.classList.add('pulse-listen');
+            }
+
+            function getRandomWord() {
+                if (availableWords.length === 0) availableWords = [...wordsDatabase];
+                const randomIndex = Math.floor(Math.random() * availableWords.length);
+                const wordObj = availableWords[randomIndex];
+                availableWords.splice(randomIndex, 1);
+                currentWordObj = wordObj;
+                if (!wordHistory.includes(wordObj)) {
+                    wordHistory.unshift(wordObj);
+                    if (wordHistory.length > 10) wordHistory.pop();
+                    renderHistory();
+                }
+                likeBtn.classList.remove('active');
+                dislikeBtn.classList.remove('active');
+                return wordObj;
+            }
+
+            function renderHistory() {
+                if (wordHistory.length <= 1) return;
+                historyList.innerHTML = '';
+                for (let i = 1; i < wordHistory.length; i++) {
+                    const li = document.createElement('li');
+                    li.textContent = wordHistory[i].word;
+                    li.addEventListener('click', () => {
+                        wordCard.classList.add('fade-out');
+                        setTimeout(() => {
+                            currentWordObj = wordHistory[i];
+                            updateUI(currentWordObj);
+                            wordCard.classList.remove('fade-out');
+                            historyDropdown.classList.remove('show');
+                        }, 150);
+                    });
+                    historyList.appendChild(li);
+                }
+            }
+
+            function updateUI(wordObj) {
+                recordingUI.style.display = 'flex';
+                resultUI.style.display = 'none';
+                skipBtn.style.display = 'none';
+                recordStatus.textContent = "Click to test your pronunciation";
+                if (SpeechRecognition) {
+                    recordBtn.style.opacity = '1';
+                    recordBtn.style.cursor = 'pointer';
+                }
+                wordTitle.textContent = wordObj.word;
+                wordPhonetic.textContent = wordObj.phonetic;
+                wordDefinition.textContent = wordObj.definition;
+                const regex = new RegExp(`\\b${wordObj.word}\\b`, 'gi');
+                const highlightedSentence = wordObj.sentence.replace(regex, `<span class="highlight-word">$&</span>`);
+                wordSentence.innerHTML = highlightedSentence;
+                if (wordObj.comment) {
+                    wordComment.textContent = wordObj.comment;
+                    commentSection.style.display = 'block';
+                } else {
+                    commentSection.style.display = 'none';
+                }
+            }
+
+            function showToast() {
+                toast.classList.add('show');
+                setTimeout(() => { toast.classList.remove('show'); }, 2000);
+            }
+
+            function fallbackCopy(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                try { document.execCommand('copy'); showToast(); }
+                catch (e) { console.error('Fallback copy failed:', e); }
+                document.body.removeChild(textarea);
+            }
+
+            // Event Listeners
+            newWordBtn.addEventListener('click', () => {
+                wordCard.classList.add('fade-out');
+                setTimeout(() => {
+                    const nextWord = getRandomWord();
+                    updateUI(nextWord);
+                    wordCard.classList.remove('fade-out');
+                }, 150);
+            });
+
+            listenBtn.addEventListener('click', () => {
+                const textToRead = wordTitle.textContent;
+                if (synth.speaking) synth.cancel();
+                const utterThis = new SpeechSynthesisUtterance(textToRead);
+                let voices = availableVoices.length > 0 ? availableVoices : synth.getVoices();
+                let selectedVoice = null;
+                const preferredVoices = ['Samantha', 'Victoria', 'Google US English'];
+                for (const name of preferredVoices) {
+                    selectedVoice = voices.find(v => v.name === name);
+                    if (selectedVoice) break;
+                }
+                if (!selectedVoice) {
+                    selectedVoice = voices.find(v => v.lang === 'en-US' &&
+                        !v.name.toLowerCase().includes('robot') &&
+                        !v.name.toLowerCase().includes('alex') &&
+                        !v.name.toLowerCase().includes('daniel') &&
+                        !v.name.toLowerCase().includes('fred') &&
+                        !v.name.toLowerCase().includes('bruce') &&
+                        !v.name.toLowerCase().includes('ralph'));
+                }
+                if (!selectedVoice) selectedVoice = voices.find(v => v.lang.includes('en'));
+                if (selectedVoice) utterThis.voice = selectedVoice;
+                utterThis.rate = 0.85;
+                utterThis.pitch = selectedVoice && selectedVoice.name === 'Samantha' ? 1.0 : 1.05;
+                synth.speak(utterThis);
+                listenBtn.classList.add('active');
+                utterThis.onend = () => { listenBtn.classList.remove('active', 'pulse-listen'); };
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const textToCopy = `Word of the Day: ${currentWordObj.word}\n\nDefinition:\n${currentWordObj.definition}\n\nUse it in a sentence:\n${currentWordObj.sentence}${currentWordObj.comment ? `\n\n${currentWordObj.comment}` : ''}`;
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(textToCopy).then(showToast).catch(() => fallbackCopy(textToCopy));
+                } else {
+                    fallbackCopy(textToCopy);
+                }
+            });
+
+            recordBtn.addEventListener('click', () => {
+                if (!recognition) return;
+                if (isRecording) {
+                    try { recognition.stop(); } catch (e) { }
+                } else {
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        console.error("Recognition couldn't start", e);
+                        if (e.name === "InvalidStateError") { try { recognition.stop(); } catch (err) { } }
+                    }
+                }
+            });
+
+            likeBtn.addEventListener('click', () => {
+                likeBtn.classList.toggle('active');
+                dislikeBtn.classList.remove('active');
+            });
+
+            dislikeBtn.addEventListener('click', () => {
+                dislikeBtn.classList.toggle('active');
+                likeBtn.classList.remove('active');
+            });
+
+            historyBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                historyDropdown.classList.toggle('show');
+            });
+
+            document.addEventListener('click', () => {
+                historyDropdown.classList.remove('show');
+            });
+
+            // Initial load
+            const firstWord = getRandomWord();
+            updateUI(firstWord);
+        });
+    </script>
+</body>
+
+</html>
